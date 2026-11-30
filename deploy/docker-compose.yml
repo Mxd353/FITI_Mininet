@@ -1,0 +1,39 @@
+# 单机 / 多机部署说明
+#
+# 单机：
+#   docker compose -f deploy/docker-compose.yml up -d
+#   docker compose -f deploy/docker-compose.yml exec fiti bash
+#
+# 多机（每台机器只改 SITE_GROUP / CONTAINER_NAME / 挂载路径）：
+#   CONTAINER_NAME=fiti-bj SITE_GROUP=bj,tjn,jnn,sh \
+#     docker compose -f deploy/docker-compose.yml up -d
+#
+# 注意：compose 只是把参数固化下来；真正需要每台机器单独做的是
+#       setup-host.sh（sysctl/模块）和跨机链路（见 README）。
+
+services:
+  fiti:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fiti-p4:2026-11
+    container_name: ${CONTAINER_NAME:-fiti-1}
+    privileged: true
+    network_mode: none
+    shm_size: 2g
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    working_dir: /work
+    volumes:
+      - /lib/modules:/lib/modules:ro
+      - ${WORKDIR:-../}:/work
+    # 不要用 network_mode: host —— 会丢失 OVS 桥/netns 隔离
+    command: sleep infinity
+    # 大规模跑时不要设 memory 上限：内核为容器创建的 netdev 内存也计入 cgroup，
+    # 设小了会在宿主机还有余量时被 OOM 杀。
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "56"
