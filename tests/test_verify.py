@@ -250,7 +250,8 @@ class RenderTest(unittest.TestCase):
         hosts = self.cfg.hosts_per_site
         endpoints = self.cfg.endpoints_per_host
         self.assertEqual(len(rows),
-                         1 + len(self.cfg.sites) * 4 * hosts * endpoints)
+                         1 + len(self.cfg.sites) * len(self.cfg.networks)
+                         * hosts * endpoints)
         self.assertIn('3501', rows[1])
         self.assertIn('fd00:0:1:1::1:1', rows[1])
         self.assertIn('240a:a806:1:1::11', rows[2])
@@ -264,7 +265,7 @@ class RenderTest(unittest.TestCase):
     def test_summary_networks(self):
         import json
         payload = json.loads(render_summary(self.cfg))
-        self.assertEqual(len(payload['networks']), 4)
+        self.assertEqual(len(payload['networks']), len(self.cfg.networks))
         self.assertEqual(payload['networks'][0]['vlan'], 3501)
 
 

@@ -12,14 +12,64 @@
             "name": "上海"
         },
         {
+            "id": 3,
+            "abbr": "xa",
+            "name": "西安"
+        },
+        {
+            "id": 4,
+            "abbr": "nj",
+            "name": "南京"
+        },
+        {
+            "id": 7,
+            "abbr": "wh",
+            "name": "武汉"
+        },
+        {
+            "id": 8,
+            "abbr": "cd",
+            "name": "成都"
+        },
+        {
+            "id": 9,
+            "abbr": "pku",
+            "name": "北大"
+        },
+        {
             "id": 14,
             "abbr": "tjn",
             "name": "天津"
         },
         {
+            "id": 15,
+            "abbr": "hef",
+            "name": "合肥"
+        },
+        {
+            "id": 17,
+            "abbr": "chq",
+            "name": "重庆"
+        },
+        {
             "id": 23,
             "abbr": "jnn",
             "name": "济南"
+        },
+        {
+            "id": 25,
+            "abbr": "zhz",
+            "name": "郑州"
+        },
+        {
+            "id": 31,
+            "abbr": "nch",
+            "name": "南昌"
+        },
+        {
+            "id": 39,
+            "abbr": "ych",
+            "name": "银川"
         }
     ],
     "l2_tunnel": "srv6",
@@ -30,8 +80,18 @@
             "sites": [
                 "bj",
                 "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
                 "tjn",
-                "jnn"
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
             ]
         },
         {
@@ -40,8 +100,18 @@
             "sites": [
                 "bj",
                 "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
                 "tjn",
-                "jnn"
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
             ]
         },
         {
@@ -50,8 +120,18 @@
             "sites": [
                 "bj",
                 "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
                 "tjn",
-                "jnn"
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
             ]
         },
         {
@@ -60,8 +140,338 @@
             "sites": [
                 "bj",
                 "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
                 "tjn",
-                "jnn"
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 5,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 6,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 7,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 8,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 9,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 10,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 11,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 12,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 13,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 14,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 15,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 16,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 17,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 18,
+            "vpn": "l3",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 19,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
+            ]
+        },
+        {
+            "id": 20,
+            "vpn": "l2",
+            "sites": [
+                "bj",
+                "sh",
+                "xa",
+                "nj",
+                "wh",
+                "cd",
+                "pku",
+                "tjn",
+                "hef",
+                "chq",
+                "jnn",
+                "zhz",
+                "nch",
+                "ych"
             ]
         }
     ],
@@ -85,7 +495,7 @@
             "network": 1,
             "src": "bj",
             "dst": "sh",
-            "via": "jnn"
+            "via": "zhz"
         }
     ]
 }

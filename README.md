@@ -38,9 +38,10 @@ sudo modprobe 8021q
 - p4c（`p4c-bm2-ss`）；
 - bmv2（`simple_switch`、`simple_switch_CLI`）。
 
-### 4 站点最小验证
+### 14 站点最小验证（20 切片）
 
-推荐先启动 4 个站点验证全部功能：
+推荐先启动这个子图验证全部功能：它从 41 站点 FITI 拓扑里截取，保留了
+**两个真实环 + 枢纽 + 单归叶子**，能覆盖多路径和 TE 绕行；纯链拓扑做不到。
 
 ```bash
 make parallel-stop
@@ -50,17 +51,24 @@ make parallel-run-min
 规模：
 
 ```text
-4 个站点：北京、上海、天津、济南
-4 台 BMv2（每站点 E）
-8 台 OVS（每站点 S1/S2）
-18 个 Linux netns
+14 个站点：北京、上海、西安、南京、武汉、成都、北大、
+          天津、合肥、重庆、济南、郑州、南昌、银川
+20 个切片（10 个 L3VPN + 10 个 L2VPN），VLAN 3501-3520
+14 台 BMv2（每站点 E）
+28 台 OVS（每站点 S1/S2）
+58 个 Linux netns（58 主机 + 42 交换机 = 100 个节点）
 ```
 
-这 4 个站点在 FITI 实际拓扑中组成连通路径：
+这 14 个站点在 FITI 实际拓扑中组成两个环：
 
 ```text
-北京 — 天津 — 济南 — 上海
+环①（西环）  bj - xa - cd - chq - wh - zhz - bj
+环②（东环）  bj - tjn - jnn - sh - nj - hef - wh - zhz - bj
+单归叶子     pku(bj)  ych(xa)  nch(wh)
 ```
+
+`bj - tjn - jnn - sh` 仍是默认最短路径，TE 的 waypoint 选在环上的
+郑州 `zhz`，因此 TE 用例能真正证明“绕开默认路径”。
 
 对应命令：
 
@@ -249,7 +257,7 @@ sudo ovs-appctl fdb/show S1_bj
 waypoint 站点的 E 做 `End`（`segmentsLeft--`、改写 DA）后再转发出去。
 只支持 L3VPN、只支持一个 waypoint。
 
-`configs/parallel-min.json` 是 4 站点验证子集：
+`configs/parallel-min.json` 是 14 站点、20 切片的验证子集：
 
 ```text
 bj、sh、tjn、jnn
@@ -329,7 +337,7 @@ IMET/BUM multicast group 仍由静态控制面安装。
 
 ## 验证示例
 
-### L3VPN（4 站点最小验证）
+### L3VPN（14 站点最小验证）
 
 按源地址绑定（`-I <源地址>`），不要用 `v3501` 这类网卡名：
 VLAN 子接口上没有地址，按网卡绑会直接 bind 失败。
@@ -375,12 +383,12 @@ cl_bj_1 ping6 -c 3 -I 240a:a806:1:1::10 2001:255:0:100::2000
 ### SRv6 TE（经 waypoint）
 
 ```text
-# 配置里 te_paths 指定 bj -> sh 经 jnn；在济南 C 上抓 SRv6 外层
-C_jnn tcpdump -i any -nn 'ip6 and proto 43'
+# 配置里 te_paths 指定 bj -> sh 经 zhz；在郑州 C 上抓 SRv6 外层
+C_zhz tcpdump -i any -nn 'ip6 and proto 43'
 cl_bj_1 ping6 -c 3 -I 240a:a806:1:1::10 240a:a806:1:2::10
 ```
 
-进 waypoint 时 `segleft=1`、DA 是济南 SID；出 waypoint 时 `segleft=0`、DA 改成上海 SID。
+进 waypoint 时 `segleft=1`、DA 是郑州 SID；出 waypoint 时 `segleft=0`、DA 改成上海 SID。
 
 ### 同站点 VXLAN
 
@@ -424,21 +432,21 @@ cl_bj_1 ping6 -c 3 -I 240a:a806:1:1::10 240a:a806:2:2::10
 ```bash
 make parallel-p4              # 编译 P4
 make parallel-dump            # 41 站点拓扑
-make parallel-dump-min        # 4 站点拓扑
+make parallel-dump-min        # 14 站点拓扑
 make parallel-evpn-dump       # 41 站点路由模型
-make parallel-evpn-dump-min   # 4 站点路由模型
+make parallel-evpn-dump-min   # 14 站点路由模型
 make test-evpn                # EVPN 路由模型测试
 make test-ovs                 # OVS 接入交换机配置测试
 make test-verify              # 验收用例和配置渲染测试
 make test                     # 全部单元测试
 
 make verify-dry               # 免 root，校验用例和配置
-make verify-min               # 4 站点功能验收
+make verify-min               # 14 站点 × 20 切片功能验收
 make verify-full              # 41 站点功能验收
 make render-config            # 重新生成真实设备配置基线
 
 make parallel-run             # 41 站点，41 台 BMv2 + 82 台 OVS
-make parallel-run-min         # 4 站点，4 台 BMv2 + 8 台 OVS
+make parallel-run-min         # 14 站点，14 台 BMv2 + 28 台 OVS
 make parallel-run-no-cli      # 41 站点后台模式
 make parallel-stop            # 清理
 ```
@@ -450,7 +458,7 @@ make parallel-stop            # 清理
 ```bash
 make parallel-stop
 make verify-dry
-make verify-min      # 4 站点，39 条用例
+make verify-min      # 14 站点 × 20 切片，41 条用例
 make verify-full     # 41 站点
 ```
 
@@ -519,7 +527,7 @@ parallel/                   并行网络实现
 configs/
 ├── fiti.json               FITI 实际拓扑数据（41 节点/43 链路）
 ├── parallel.json           41 站点配置
-├── parallel-min.json       4 站点验证配置
+├── parallel-min.json       14 站点 × 20 切片验证配置
 └── expected/
     └── huawei-min.txt      真实设备配置基线（golden）
 

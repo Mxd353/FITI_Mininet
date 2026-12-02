@@ -7,7 +7,7 @@
 ```bash
 make parallel-stop      # 清理旧实例
 make verify-dry         # 免 root，只校验用例与配置
-make verify-min         # 4 站点，41 条用例（故障用例需 --tag faults）
+make verify-min         # 14 站点 × 20 切片，41 条用例（故障用例需 --tag faults）
 make verify-full        # 41 站点
 ```
 
@@ -123,7 +123,7 @@ L2 表必须显式加默认路由。否则 `from` 表查不到目的时会继续
 
 | 配置 | 规模 | 结果 | 说明 |
 | --- | --- | --- | --- |
-| `parallel-min.json` | 4 站点 × 2 主机 × 2 端点，18 netns | 41/41 通过 | 用例耗时约 75 秒 |
+| `parallel-min.json` | 14 站点，20 切片，2 主机 × 2 端点，58 netns | 41/41 通过 | 用例耗时约 76 秒，峰值内存约 2.1 GB |
 | `parallel-min.json --tag faults` | 同上 | 1/1 通过 | netem 注入 100% 丢包后恢复 |
 | `parallel.json` | 41 站点 × 2 主机 × 2 端点，166 netns | 41/41 通过 | 用例耗时约 80 秒，峰值内存约 4.5 GB |
 
@@ -182,7 +182,7 @@ sudo ip netns exec <cl_bj_1 的 ns> tcpdump -i any -nn 'udp port 4789'
 `configs/*.json` 的 `te_paths` 给某条 L3VPN 路径指定一个 waypoint 站点：
 
 ```json
-"te_paths": [{"network": 1, "src": "bj", "dst": "sh", "via": "jnn"}]
+"te_paths": [{"network": 1, "src": "bj", "dst": "sh", "via": "zhz"}]
 ```
 
 - 入口 E：`l3_fib` 配 `srv6_encap_te`，`segment[0]` = 目的 SID、`segment[1]` = waypoint SID，
@@ -191,7 +191,10 @@ sudo ip netns exec <cl_bj_1 的 ns> tcpdump -i any -nn 'udp port 4789'
   再按 `sid_fib`（站点 /48 → 核心口）转发回 C；C 不参与 SRv6 处理；
 - 目的 E：`segmentsLeft=0` 命中 `local_sid` 正常解封装；
 - 抓包断言（`srv6-te-waypoint`）：waypoint 的 C 上能看到
-  `seg1=1, DA=jnn SID` 进、`segleft=0, DA=sh SID` 出。
+  `seg1=1, DA=zhz SID` 进、`segleft=0, DA=sh SID` 出。
+
+waypoint 选在环上的绕行点（郑州 `zhz`）而不是默认最短路径上的济南 `jnn`，
+否则 TE 与默认路径重合，用例无法证明“绕开默认路径”。
 
 限制：只支持 L3VPN 和单个 waypoint；3 段以上/压缩 SID 的报文会被丢弃。
 

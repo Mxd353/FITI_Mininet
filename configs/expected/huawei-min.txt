@@ -49,6 +49,198 @@ interface ten-gigabitethernet 3/1/1.3504
  vlan-type dot1q vid 3504
  xconnect vsi zslice0004
 
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:101::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:1:: 64 240a:a806:5:101::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:101::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:1:: 64 240a:a806:6:101::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:101::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:1:: 64 240a:a806:9:101::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:101::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:1:: 64 240a:a806:10:101::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:101::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:1:: 64 240a:a806:13:101::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:101::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:1:: 64 240a:a806:14:101::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:101::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:1:: 64 240a:a806:17:101::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:101::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:1:: 64 240a:a806:18:101::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator bj-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
 ! 公网接入（仅北京核心 C2）
 ip vpn-instance zslicefix
  address-family ipv6
@@ -111,6 +303,1418 @@ interface ten-gigabitethernet 3/1/1.3504
  vlan-type dot1q vid 3504
  xconnect vsi zslice0004
 
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:102::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:2:: 64 240a:a806:5:102::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:102::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:2:: 64 240a:a806:6:102::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:102::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:2:: 64 240a:a806:9:102::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:102::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:2:: 64 240a:a806:10:102::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:102::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:2:: 64 240a:a806:13:102::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:102::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:2:: 64 240a:a806:14:102::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:102::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:2:: 64 240a:a806:17:102::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:102::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:2:: 64 240a:a806:18:102::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator sh-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 西安 (xa)  站点 ID = 3
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:103::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:3:: 64 240a:a806:1:103::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:103::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:3:: 64 240a:a806:2:103::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:103::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:3:: 64 240a:a806:5:103::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:103::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:3:: 64 240a:a806:6:103::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:103::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:3:: 64 240a:a806:9:103::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:103::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:3:: 64 240a:a806:10:103::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:103::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:3:: 64 240a:a806:13:103::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:103::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:3:: 64 240a:a806:14:103::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:103::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:3:: 64 240a:a806:17:103::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:103::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:3:: 64 240a:a806:18:103::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator xa-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 南京 (nj)  站点 ID = 4
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:104::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:4:: 64 240a:a806:1:104::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:104::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:4:: 64 240a:a806:2:104::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:104::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:4:: 64 240a:a806:5:104::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:104::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:4:: 64 240a:a806:6:104::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:104::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:4:: 64 240a:a806:9:104::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:104::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:4:: 64 240a:a806:10:104::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:104::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:4:: 64 240a:a806:13:104::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:104::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:4:: 64 240a:a806:14:104::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:104::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:4:: 64 240a:a806:17:104::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:104::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:4:: 64 240a:a806:18:104::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nj-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 武汉 (wh)  站点 ID = 7
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:107::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:7:: 64 240a:a806:1:107::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:107::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:7:: 64 240a:a806:2:107::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:107::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:7:: 64 240a:a806:5:107::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:107::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:7:: 64 240a:a806:6:107::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:107::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:7:: 64 240a:a806:9:107::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:107::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:7:: 64 240a:a806:10:107::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:107::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:7:: 64 240a:a806:13:107::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:107::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:7:: 64 240a:a806:14:107::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:107::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:7:: 64 240a:a806:17:107::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:107::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:7:: 64 240a:a806:18:107::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator wh-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 成都 (cd)  站点 ID = 8
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:108::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:8:: 64 240a:a806:1:108::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:108::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:8:: 64 240a:a806:2:108::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:108::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:8:: 64 240a:a806:5:108::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:108::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:8:: 64 240a:a806:6:108::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:108::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:8:: 64 240a:a806:9:108::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:108::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:8:: 64 240a:a806:10:108::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:108::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:8:: 64 240a:a806:13:108::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:108::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:8:: 64 240a:a806:14:108::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:108::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:8:: 64 240a:a806:17:108::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:108::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:8:: 64 240a:a806:18:108::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator cd-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 北大 (pku)  站点 ID = 9
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:109::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:9:: 64 240a:a806:1:109::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:109::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:9:: 64 240a:a806:2:109::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:109::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:9:: 64 240a:a806:5:109::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:109::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:9:: 64 240a:a806:6:109::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:109::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:9:: 64 240a:a806:9:109::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:109::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:9:: 64 240a:a806:10:109::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:109::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:9:: 64 240a:a806:13:109::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:109::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:9:: 64 240a:a806:14:109::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:109::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:9:: 64 240a:a806:17:109::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:109::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:9:: 64 240a:a806:18:109::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator pku-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
 
 ! ================================================
 ! 天津 (tjn)  站点 ID = 14
@@ -163,6 +1767,686 @@ interface ten-gigabitethernet 3/1/1.3504
  vlan-type dot1q vid 3504
  xconnect vsi zslice0004
 
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:114::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:14:: 64 240a:a806:5:114::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:114::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:14:: 64 240a:a806:6:114::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:114::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:14:: 64 240a:a806:9:114::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:114::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:14:: 64 240a:a806:10:114::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:114::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:14:: 64 240a:a806:13:114::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:114::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:14:: 64 240a:a806:14:114::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:114::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:14:: 64 240a:a806:17:114::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:114::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:14:: 64 240a:a806:18:114::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator tjn-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 合肥 (hef)  站点 ID = 15
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:115::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:15:: 64 240a:a806:1:115::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:115::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:15:: 64 240a:a806:2:115::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:115::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:15:: 64 240a:a806:5:115::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:115::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:15:: 64 240a:a806:6:115::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:115::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:15:: 64 240a:a806:9:115::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:115::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:15:: 64 240a:a806:10:115::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:115::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:15:: 64 240a:a806:13:115::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:115::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:15:: 64 240a:a806:14:115::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:115::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:15:: 64 240a:a806:17:115::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:115::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:15:: 64 240a:a806:18:115::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator hef-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 重庆 (chq)  站点 ID = 17
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:117::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:17:: 64 240a:a806:1:117::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:117::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:17:: 64 240a:a806:2:117::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:117::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:17:: 64 240a:a806:5:117::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:117::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:17:: 64 240a:a806:6:117::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:117::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:17:: 64 240a:a806:9:117::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:117::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:17:: 64 240a:a806:10:117::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:117::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:17:: 64 240a:a806:13:117::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:117::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:17:: 64 240a:a806:14:117::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:117::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:17:: 64 240a:a806:17:117::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:117::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:17:: 64 240a:a806:18:117::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator chq-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
 
 ! ================================================
 ! 济南 (jnn)  站点 ID = 23
@@ -214,3 +2498,927 @@ vsi zslice0004
 interface ten-gigabitethernet 3/1/1.3504
  vlan-type dot1q vid 3504
  xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:123::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:23:: 64 240a:a806:5:123::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:123::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:23:: 64 240a:a806:6:123::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:123::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:23:: 64 240a:a806:9:123::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:123::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:23:: 64 240a:a806:10:123::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:123::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:23:: 64 240a:a806:13:123::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:123::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:23:: 64 240a:a806:14:123::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:123::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:23:: 64 240a:a806:17:123::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:123::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:23:: 64 240a:a806:18:123::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator jnn-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 郑州 (zhz)  站点 ID = 25
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:125::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:25:: 64 240a:a806:1:125::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:125::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:25:: 64 240a:a806:2:125::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:125::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:25:: 64 240a:a806:5:125::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:125::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:25:: 64 240a:a806:6:125::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:125::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:25:: 64 240a:a806:9:125::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:125::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:25:: 64 240a:a806:10:125::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:125::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:25:: 64 240a:a806:13:125::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:125::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:25:: 64 240a:a806:14:125::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:125::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:25:: 64 240a:a806:17:125::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:125::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:25:: 64 240a:a806:18:125::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator zhz-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 南昌 (nch)  站点 ID = 31
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:131::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:31:: 64 240a:a806:1:131::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:131::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:31:: 64 240a:a806:2:131::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:131::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:31:: 64 240a:a806:5:131::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:131::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:31:: 64 240a:a806:6:131::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:131::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:31:: 64 240a:a806:9:131::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:131::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:31:: 64 240a:a806:10:131::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:131::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:31:: 64 240a:a806:13:131::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:131::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:31:: 64 240a:a806:14:131::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:131::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:31:: 64 240a:a806:17:131::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:131::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:31:: 64 240a:a806:18:131::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator nch-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
+
+
+! ================================================
+! 银川 (ych)  站点 ID = 39
+! ================================================
+ip vpn-instance zslice0001
+ address-family ipv6
+  route-distinguisher 9425:1
+  vpn-target 9425:1
+  apply-label per-instance
+
+interface 100GE3/0/40.3501
+ vlan-type dot1q 3501
+ ip binding vpn-instance zslice0001
+ ipv6 address 240a:a806:1:139::1/64
+
+ipv6 route-static vpn-instance zslice0001 240a:a806:1:39:: 64 240a:a806:1:139::2 tag 1
+
+ip vpn-instance zslice0002
+ address-family ipv6
+  route-distinguisher 9425:2
+  vpn-target 9425:2
+  apply-label per-instance
+
+interface 100GE3/0/40.3502
+ vlan-type dot1q 3502
+ ip binding vpn-instance zslice0002
+ ipv6 address 240a:a806:2:139::1/64
+
+ipv6 route-static vpn-instance zslice0002 240a:a806:2:39:: 64 240a:a806:2:139::2 tag 2
+
+vsi zslice0003
+ evpn encapsulation srv6
+  route-distinguisher 9425:3
+  vpn-target 9425:3
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3503
+ vlan-type dot1q vid 3503
+ xconnect vsi zslice0003
+
+vsi zslice0004
+ evpn encapsulation srv6
+  route-distinguisher 9425:4
+  vpn-target 9425:4
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3504
+ vlan-type dot1q vid 3504
+ xconnect vsi zslice0004
+
+ip vpn-instance zslice0005
+ address-family ipv6
+  route-distinguisher 9425:5
+  vpn-target 9425:5
+  apply-label per-instance
+
+interface 100GE3/0/40.3505
+ vlan-type dot1q 3505
+ ip binding vpn-instance zslice0005
+ ipv6 address 240a:a806:5:139::1/64
+
+ipv6 route-static vpn-instance zslice0005 240a:a806:5:39:: 64 240a:a806:5:139::2 tag 5
+
+ip vpn-instance zslice0006
+ address-family ipv6
+  route-distinguisher 9425:6
+  vpn-target 9425:6
+  apply-label per-instance
+
+interface 100GE3/0/40.3506
+ vlan-type dot1q 3506
+ ip binding vpn-instance zslice0006
+ ipv6 address 240a:a806:6:139::1/64
+
+ipv6 route-static vpn-instance zslice0006 240a:a806:6:39:: 64 240a:a806:6:139::2 tag 6
+
+vsi zslice0007
+ evpn encapsulation srv6
+  route-distinguisher 9425:7
+  vpn-target 9425:7
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3507
+ vlan-type dot1q vid 3507
+ xconnect vsi zslice0007
+
+vsi zslice0008
+ evpn encapsulation srv6
+  route-distinguisher 9425:8
+  vpn-target 9425:8
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3508
+ vlan-type dot1q vid 3508
+ xconnect vsi zslice0008
+
+ip vpn-instance zslice0009
+ address-family ipv6
+  route-distinguisher 9425:9
+  vpn-target 9425:9
+  apply-label per-instance
+
+interface 100GE3/0/40.3509
+ vlan-type dot1q 3509
+ ip binding vpn-instance zslice0009
+ ipv6 address 240a:a806:9:139::1/64
+
+ipv6 route-static vpn-instance zslice0009 240a:a806:9:39:: 64 240a:a806:9:139::2 tag 9
+
+ip vpn-instance zslice0010
+ address-family ipv6
+  route-distinguisher 9425:10
+  vpn-target 9425:10
+  apply-label per-instance
+
+interface 100GE3/0/40.3510
+ vlan-type dot1q 3510
+ ip binding vpn-instance zslice0010
+ ipv6 address 240a:a806:10:139::1/64
+
+ipv6 route-static vpn-instance zslice0010 240a:a806:10:39:: 64 240a:a806:10:139::2 tag 10
+
+vsi zslice0011
+ evpn encapsulation srv6
+  route-distinguisher 9425:11
+  vpn-target 9425:11
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3511
+ vlan-type dot1q vid 3511
+ xconnect vsi zslice0011
+
+vsi zslice0012
+ evpn encapsulation srv6
+  route-distinguisher 9425:12
+  vpn-target 9425:12
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3512
+ vlan-type dot1q vid 3512
+ xconnect vsi zslice0012
+
+ip vpn-instance zslice0013
+ address-family ipv6
+  route-distinguisher 9425:13
+  vpn-target 9425:13
+  apply-label per-instance
+
+interface 100GE3/0/40.3513
+ vlan-type dot1q 3513
+ ip binding vpn-instance zslice0013
+ ipv6 address 240a:a806:13:139::1/64
+
+ipv6 route-static vpn-instance zslice0013 240a:a806:13:39:: 64 240a:a806:13:139::2 tag 13
+
+ip vpn-instance zslice0014
+ address-family ipv6
+  route-distinguisher 9425:14
+  vpn-target 9425:14
+  apply-label per-instance
+
+interface 100GE3/0/40.3514
+ vlan-type dot1q 3514
+ ip binding vpn-instance zslice0014
+ ipv6 address 240a:a806:14:139::1/64
+
+ipv6 route-static vpn-instance zslice0014 240a:a806:14:39:: 64 240a:a806:14:139::2 tag 14
+
+vsi zslice0015
+ evpn encapsulation srv6
+  route-distinguisher 9425:15
+  vpn-target 9425:15
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3515
+ vlan-type dot1q vid 3515
+ xconnect vsi zslice0015
+
+vsi zslice0016
+ evpn encapsulation srv6
+  route-distinguisher 9425:16
+  vpn-target 9425:16
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3516
+ vlan-type dot1q vid 3516
+ xconnect vsi zslice0016
+
+ip vpn-instance zslice0017
+ address-family ipv6
+  route-distinguisher 9425:17
+  vpn-target 9425:17
+  apply-label per-instance
+
+interface 100GE3/0/40.3517
+ vlan-type dot1q 3517
+ ip binding vpn-instance zslice0017
+ ipv6 address 240a:a806:17:139::1/64
+
+ipv6 route-static vpn-instance zslice0017 240a:a806:17:39:: 64 240a:a806:17:139::2 tag 17
+
+ip vpn-instance zslice0018
+ address-family ipv6
+  route-distinguisher 9425:18
+  vpn-target 9425:18
+  apply-label per-instance
+
+interface 100GE3/0/40.3518
+ vlan-type dot1q 3518
+ ip binding vpn-instance zslice0018
+ ipv6 address 240a:a806:18:139::1/64
+
+ipv6 route-static vpn-instance zslice0018 240a:a806:18:39:: 64 240a:a806:18:139::2 tag 18
+
+vsi zslice0019
+ evpn encapsulation srv6
+  route-distinguisher 9425:19
+  vpn-target 9425:19
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3519
+ vlan-type dot1q vid 3519
+ xconnect vsi zslice0019
+
+vsi zslice0020
+ evpn encapsulation srv6
+  route-distinguisher 9425:20
+  vpn-target 9425:20
+  segment-routing ipv6 best-effort
+  segment-routing ipv6 locator ych-e1
+
+interface ten-gigabitethernet 3/1/1.3520
+ vlan-type dot1q vid 3520
+ xconnect vsi zslice0020
