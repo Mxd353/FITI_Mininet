@@ -124,6 +124,7 @@ sudo bash deploy/bootstrap.sh
 | `sudo` | `make verify-min` 走 `sudo python3 ...`，容器内缺 sudo 会失败 |
 | `/lib/modules` 挂载 | 容器内 `modprobe openvswitch` 失败，OVS 建不了 bridge |
 | `--network=none` | 避免 docker0 半损坏 / 与宿主 OVS 抢桥名；仿真自己建 netns |
+| `--init` | 容器默认 PID 1 是 `sleep`，不回收子进程；仿真被 KILL 后 `simple_switch` 会变成僵尸并累积（实测 400 切片异常退出留下 28 个，只能重启容器清掉） |
 
 ## 与代码的关系
 

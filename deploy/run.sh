@@ -52,7 +52,9 @@ cmd_up() {
     # 挂载 /lib/modules：容器内 modprobe（如 openvswitch）才能用宿主模块
     # --network=none：仿真自己建 netns/OVS，不需要 Docker 的桥网络，
     # 同时绕开 docker0 半损坏/与宿主 OVS 冲突的问题
-    local opts=(--privileged --network=none --ulimit nofile=65535:65535 --shm-size=2g
+    # --init：用 tini 做 PID 1。容器默认 PID 1 是 sleep，不回收子进程，
+    # 仿真被 KILL 后 simple_switch 会变成僵尸并一直累积（只能重启容器清掉）
+    local opts=(--init --privileged --network=none --ulimit nofile=65535:65535 --shm-size=2g
                 -v /lib/modules:/lib/modules:ro
                 -v "$WORKDIR:/work" -w /work --name "$CONTAINER")
     [ -n "$CPUS" ] && opts+=(--cpus "$CPUS")

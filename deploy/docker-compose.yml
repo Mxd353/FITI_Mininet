@@ -20,6 +20,7 @@ services:
     container_name: ${CONTAINER_NAME:-fiti-1}
     privileged: true
     network_mode: none
+    init: true
     shm_size: 2g
     ulimits:
       nofile:
