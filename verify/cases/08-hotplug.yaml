@@ -1,0 +1,77 @@
+meta:
+  name: hotplug
+  description: 运行时热加/删切片（不重启拓扑）：新增切片能通，删除后清理干净
+
+cases:
+  - name: hotplug-l3-add-del
+    tags: [core, hotplug]
+    requires_sites: [sh]
+    description: 热加 L3 切片 21（bj/sh）→ 通；热删后不可达且表项清空
+    steps:
+      - type: slice_add
+        id: 21
+        vpn: l3
+        sites: [bj, sh]
+      # 新地址要完成 DAD 才能作为源地址使用
+      - type: sleep
+        seconds: 2
+      - type: ping
+        node: cl_bj_1
+        iface: 240a:a806:21:1::10
+        target: 240a:a806:21:2::10
+        expect: pass
+      - type: p4_entry
+        switch: E_bj
+        table: vlan_map
+        keys: [3521]
+        present: true
+      - type: slice_del
+        id: 21
+      - type: sleep
+        seconds: 1
+      - type: ping
+        node: cl_bj_1
+        iface: 240a:a806:1:1::10
+        target: 240a:a806:21:2::10
+        expect: fail
+      - type: p4_entry
+        switch: E_bj
+        table: vlan_map
+        keys: [3521]
+        present: false
+
+  - name: hotplug-l2-add-del
+    tags: [core, hotplug]
+    requires_sites: [sh]
+    description: 热加 L2 切片 22（含 BUM multicast group）→ 通；热删后不可达且表项清空
+    steps:
+      - type: slice_add
+        id: 22
+        vpn: l2
+        sites: [bj, sh]
+      - type: sleep
+        seconds: 2
+      - type: ping
+        node: cl_bj_1
+        iface: 240a:a806:22:1::100
+        target: 240a:a806:22:1::104
+        expect: pass
+      - type: p4_entry
+        switch: E_bj
+        table: vlan_map
+        keys: [3522]
+        present: true
+      - type: slice_del
+        id: 22
+      - type: sleep
+        seconds: 1
+      - type: ping
+        node: cl_bj_1
+        iface: 240a:a806:1:1::10
+        target: 240a:a806:22:1::104
+        expect: fail
+      - type: p4_entry
+        switch: E_bj
+        table: vlan_map
+        keys: [3522]
+        present: false

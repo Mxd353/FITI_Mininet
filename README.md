@@ -12,7 +12,8 @@
 - SRv6 L3VPN/L2VPN；
 - L2VPN BUM ingress replication；
 - C2/FIX 公网静态接入；
-- EVPN 路由模型和动态路由 agent。
+- EVPN 路由模型和动态路由 agent；
+- 切片热配置（运行时增删 L3/L2 切片，slice agent）。
 
 真实 BGP/EVPN 控制面尚未接入，SID、C 路由和公网路由仍以静态配置为主。
 
@@ -335,6 +336,43 @@ python3 parallel_evpn_ctl.py withdraw --file /tmp/evpn-route.json
 
 IMET/BUM multicast group 仍由静态控制面安装。
 
+## 切片热配置
+
+`make parallel-run` / `make parallel-run-min` 启动时同时启动 slice agent：
+
+```text
+/tmp/parallel_slice.sock
+```
+
+运行时增删切片（不重启拓扑，已有切片流量不受影响）：
+
+```bash
+# 热加一个 L3 切片 21（bj、sh 两站点）
+python3 parallel_slice_ctl.py add --id 21 --vpn l3 --sites bj,sh
+
+# 查看当前切片 / 表容量占用
+python3 parallel_slice_ctl.py list
+python3 parallel_slice_ctl.py status
+
+# 热删
+python3 parallel_slice_ctl.py del --id 21
+```
+
+实现：`parallel/hotplug.py`（增删逻辑 + 校验 + 回滚）、
+`parallel/slice_agent.py`（Unix socket）、`parallel_slice_ctl.py`（客户端）。
+
+- 支持 L3/L2 切片（L2 含 multicast group / `l2_bum` / `l2_rep_sid`）；
+- 校验 ID 1-400、重复 ID、站点合法、P4 表容量（全 L2 上限 315）；
+- add 中途失败会逆序回滚；
+- 不修改 config JSON（重启后回到配置文件状态）；
+- 新端点地址要等 DAD（约 2 秒）才能发流量。
+
+端到端验证（需要 root）：
+
+```bash
+sudo python3 tools/hotplug_min.py
+```
+
 ## 验证示例
 
 ### L3VPN（14 站点最小验证）
@@ -436,6 +474,7 @@ make parallel-dump-min        # 14 站点拓扑
 make parallel-evpn-dump       # 41 站点路由模型
 make parallel-evpn-dump-min   # 14 站点路由模型
 make test-evpn                # EVPN 路由模型测试
+make test-hotplug             # 切片热配置校验测试
 make test-ovs                 # OVS 接入交换机配置测试
 make test-verify              # 验收用例和配置渲染测试
 make test                     # 全部单元测试
@@ -458,7 +497,7 @@ make parallel-stop            # 清理
 ```bash
 make parallel-stop
 make verify-dry
-make verify-min      # 14 站点 × 20 切片，41 条用例
+make verify-min      # 14 站点 × 20 切片，43 条用例
 make verify-full     # 41 站点
 ```
 
@@ -469,6 +508,7 @@ make verify-full     # 41 站点
 - P4 表项（`local_sid`、`l3_fib`、`l2_tunnel`）；
 - 云主机策略路由和 C 路由器 underlay 路由；
 - EVPN agent 动态增删路由；
+- 运行时热加/删切片（L3/L2 + BUM，`--tag hotplug`）；
 - 链路 down/up（默认跳过，`--tag faults`）。
 
 运行时会逐条显示 `PASS`/`FAIL`/`SKIP`、spinner 和 ETA；非 TTY 环境自动关闭动画。
@@ -520,6 +560,8 @@ parallel/                   并行网络实现
 ├── ovs.py                  S1/S2 的 OVS VLAN 配置
 ├── evpn.py                 EVPN 路由模型
 ├── evpn_agent.py           动态路由 agent
+├── hotplug.py              切片热配置（增删 + 校验 + 回滚）
+├── slice_agent.py          切片热配置 agent
 ├── control.py              E 的静态 P4 表项
 ├── runtime.py              Mininet 构建
 └── p4.py                   P4 编译和名称解析
@@ -550,6 +592,7 @@ p4src/parallel_vpn.p4       VLAN + L3/L2VPN + SRv6 + BUM
 parallel_net.py             并行网络 CLI
 parallel_evpn.py            EVPN 路由模型 CLI
 parallel_evpn_ctl.py        agent 客户端
+parallel_slice_ctl.py       切片热配置客户端
 ```
 
 ## 已知限制

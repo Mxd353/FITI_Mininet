@@ -7,7 +7,7 @@
 ```bash
 make parallel-stop      # 清理旧实例
 make verify-dry         # 免 root，只校验用例与配置
-make verify-min         # 14 站点 × 20 切片，41 条用例（故障用例需 --tag faults）
+make verify-min         # 14 站点 × 20 切片，43 条用例（故障用例需 --tag faults）
 make verify-full        # 41 站点
 ```
 
@@ -38,6 +38,7 @@ runs/<时间戳>/evidence/<用例>.txt
 sudo python3 verify/runner.py --config configs/parallel-min.json --tag isolation
 sudo python3 verify/runner.py --config configs/parallel-min.json --tag vlan
 sudo python3 verify/runner.py --config configs/parallel-min.json --tag faults
+sudo python3 verify/runner.py --config configs/parallel-min.json --tag hotplug
 ```
 
 故障用例默认不执行，需要 `--tag faults` 或 `--all`。
@@ -57,6 +58,7 @@ IPv6 接口 down 之后地址和路由会被删除，up 也不会自动恢复，
 | `05-dynamic.yaml` | EVPN agent 动态增删路由 | 2 |
 | `06-faults.yaml` | 链路 down/up（默认跳过） | 1 |
 | `07-traffic.yaml` | 真实 TCP/HTTP 传输、端点 MTU 边界 | 4 |
+| `08-hotplug.yaml` | 运行时热加/删切片：L3、L2（含 BUM），表项清理 | 2 |
 
 `requires_sites` 会在缺少站点的配置里自动跳过，例如全量用例在 `parallel-min.json` 下会显示 `SKIP`。
 

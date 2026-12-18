@@ -5,6 +5,7 @@ PARALLEL_P4INFO   = build/parallel_vpn.p4info.txt
 .PHONY: all clean parallel-p4 parallel-dump parallel-evpn-dump \
         parallel-dump-min parallel-evpn-dump-min test test-config test-evpn \
         test-ovs test-control test-cleanup test-verify test-path-map \
+        test-hotplug \
         verify-dry verify-min verify-full verify-isolation verify-faults \
         render-config path-map path-map-golden \
         parallel-run parallel-run-no-cli parallel-run-min \
@@ -16,7 +17,7 @@ clean:
 	rm -rf build pcap
 	-sudo pkill -f simple_switch
 	-sudo mn -c
-	-rm -f /tmp/parallel_evpn.sock
+	-rm -f /tmp/parallel_evpn.sock /tmp/parallel_slice.sock
 
 parallel-p4:
 	@mkdir -p build
@@ -29,7 +30,7 @@ parallel-dump:
 parallel-evpn-dump:
 	python3 parallel_evpn.py --dump --validate
 
-# 4 站点最小验证子集：北京/上海/天津/济南，4 台 BMv2 + 8 台 OVS
+# 14 站点 / 20 切片最小验证子集
 parallel-dump-min:
 	python3 parallel_net.py --config configs/parallel-min.json --dump
 
@@ -37,7 +38,7 @@ parallel-evpn-dump-min:
 	python3 parallel_evpn.py --config configs/parallel-min.json --dump --validate
 
 test: test-config test-evpn test-ovs test-control test-cleanup test-verify \
-      test-path-map
+      test-path-map test-hotplug
 
 test-config:
 	python3 -m unittest tests.test_config
@@ -59,6 +60,9 @@ test-verify:
 
 test-path-map:
 	python3 -m unittest tests.test_path_map
+
+test-hotplug:
+	python3 -m unittest tests.test_hotplug
 
 # overlay/underlay 路径映射
 path-map:

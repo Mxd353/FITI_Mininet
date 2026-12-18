@@ -19,6 +19,8 @@ STEP_FIELDS = {
     'linux_route': ('node', 'match'),
     'evpn_advertise': ('route',),
     'evpn_withdraw': ('route',),
+    'slice_add': ('id', 'sites'),
+    'slice_del': ('id',),
     'link': ('node', 'peer', 'action'),
     'sleep': ('seconds',),
 }

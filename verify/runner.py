@@ -242,6 +242,18 @@ class CaseRunner(object):
         return json.dumps(self.agent.withdraw(step['route']),
                           ensure_ascii=False)
 
+    def _step_slice_add(self, step):
+        from parallel.hotplug import add_slice
+        network = add_slice(self.net, self.cfg, step['id'],
+                            step.get('vpn', 'l3'), step['sites'])
+        return 'slice %d %s vlan=%d sites=%s' % (
+            network.id, network.vpn, network.vlan, ','.join(network.sites))
+
+    def _step_slice_del(self, step):
+        from parallel.hotplug import del_slice
+        network = del_slice(self.net, self.cfg, step['id'])
+        return 'slice %d removed' % network.id
+
     def _step_link(self, step):
         node = self._node(step['node'])
         intf = self._intf_to(node, step['peer'])
