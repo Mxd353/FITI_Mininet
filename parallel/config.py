@@ -403,7 +403,12 @@ IFNAME_MAX = 15
 
 
 def _load_te_paths(raw, sites, networks):
-    """解析静态 TE 路径；只支持 L3VPN + 单个 waypoint。"""
+    """解析静态 TE 路径；只支持 L3VPN + 单个 waypoint。
+
+    ``src``/``dst`` 必须是该切片的成员站点；``via`` 可以是任意已知站点，
+    包括不承载该切片的纯中转站点。切片尚未出现在配置里时也允许先登记
+    TE 路径，便于热加切片时直接复用。
+    """
     abbrs = {site.abbr for site in sites}
     by_id = {network.id: network for network in networks}
     paths = []
@@ -417,17 +422,20 @@ def _load_te_paths(raw, sites, networks):
             via = str(item['via'])
         except KeyError as exc:
             raise ValueError('te_paths[%d] 缺少字段 %s' % (index, exc))
+        if not 1 <= network_id <= 400:
+            raise ValueError('te_paths[%d] 网络 ID 必须在 1-400: %d'
+                             % (index, network_id))
         network = by_id.get(network_id)
-        if network is None:
-            raise ValueError('te_paths[%d] 未知网络 %d' % (index, network_id))
-        if network.vpn != 'l3':
+        if network is not None and network.vpn != 'l3':
             raise ValueError('te_paths[%d] 只支持 L3VPN 网络' % index)
         for name in (src, dst, via):
             if name not in abbrs:
                 raise ValueError('te_paths[%d] 未知站点 %s' % (index, name))
-            if name not in network.sites:
-                raise ValueError('te_paths[%d] 站点 %s 不在网络 %d 中'
-                                 % (index, name, network_id))
+        if network is not None:
+            for name in (src, dst):
+                if name not in network.sites:
+                    raise ValueError('te_paths[%d] 站点 %s 不在网络 %d 中'
+                                     % (index, name, network_id))
         if via in (src, dst):
             raise ValueError('te_paths[%d] waypoint 不能是源或目的站点' % index)
         paths.append(TePath(network=network_id, src=src, dst=dst, via=via))

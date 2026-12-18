@@ -7,7 +7,7 @@
 ```bash
 make parallel-stop      # 清理旧实例
 make verify-dry         # 免 root，只校验用例与配置
-make verify-min         # 14 站点 × 20 切片（稀疏成员），44 条用例（故障用例需 --tag faults）
+make verify-min         # 14 站点 × 20 切片（稀疏成员），46 条用例（故障用例需 --tag faults）
 make verify-full        # 41 站点
 ```
 
@@ -51,14 +51,14 @@ IPv6 接口 down 之后地址和路由会被删除，up 也不会自动恢复，
 
 | 文件 | 内容 | 数量 |
 | --- | --- | --- |
-| `01-reachability.yaml` | L3VPN/L2VPN 互通、多端点、VXLAN、SRv6 TE、BUM、公网、隧道报文格式 | 18 |
+| `01-reachability.yaml` | L3VPN/L2VPN 互通、多端点、VXLAN、SRv6 TE（含非成员 waypoint）、BUM、公网、隧道报文格式 | 19 |
 | `02-isolation.yaml` | 跨网络必须 100% 丢包 | 4 |
 | `03-vlan.yaml` | S1 放行、S2 拒绝并行 VLAN | 4 |
 | `04-control-plane.yaml` | SID、FIB、OVS trunk、策略路由 | 9 |
 | `05-dynamic.yaml` | EVPN agent 动态增删路由 | 2 |
 | `06-faults.yaml` | 链路 down/up（默认跳过） | 1 |
 | `07-traffic.yaml` | 真实 TCP/HTTP 传输、端点 MTU 边界 | 4 |
-| `08-hotplug.yaml` | 运行时热加/删切片：L3、L2（含 BUM）、稀疏中转清理 | 3 |
+| `08-hotplug.yaml` | 运行时热加/删切片：L3、L2（含 BUM）、稀疏中转、TE 非成员 waypoint 清理 | 4 |
 
 `requires_sites` 会在缺少站点的配置里自动跳过，例如全量用例在 `parallel-min.json` 下会显示 `SKIP`。
 
@@ -125,9 +125,9 @@ L2 表必须显式加默认路由。否则 `from` 表查不到目的时会继续
 
 | 配置 | 规模 | 结果 | 说明 |
 | --- | --- | --- | --- |
-| `parallel-min.json` | 14 站点，20 切片稀疏成员（71 挂接），2 主机 × 2 端点，58 netns | 44/44 通过 | 用例耗时约 105 秒 |
+| `parallel-min.json` | 14 站点，20 切片稀疏成员（71 挂接），2 主机 × 2 端点，58 netns | 46/46 通过 | 用例耗时约 119 秒 |
 | `parallel-min.json --tag faults` | 同上 | 1/1 通过 | netem 注入 100% 丢包后恢复 |
-| `parallel.json` | 41 站点，4 切片稀疏成员（25 挂接），2 主机 × 2 端点，166 netns | 44/44 通过 | 用例耗时约 107 秒 |
+| `parallel.json` | 41 站点，4 切片稀疏成员（25 挂接），2 主机 × 2 端点，166 netns | 46/46 通过 | 用例耗时约 121 秒 |
 
 失败用例会自动 dump 相关节点的 `ip -6 route/rule/addr` 和 P4 表项，
 放在 `runs/<时间戳>/evidence/`。
@@ -145,7 +145,7 @@ L2 表必须显式加默认路由。否则 `from` 表查不到目的时会继续
 | L2VPN VNI 隔离 | `iso-l2-net3-to-net4` | ping 100% loss |
 | L2VPN 隧道内层不带业务 VLAN | `l2-tunnel-no-inner-vlan` | `C_bj` 抓 SRv6 包，内层无 `vlan` |
 | 同站点流量走 VXLAN | `vxlan-intra-site` | `cl_bj_1` 抓 `udp 4789`，VNI = 网络 ID |
-| SRv6 TE 经 waypoint | `srv6-te-waypoint` | waypoint C 上抓包，`segleft` 1→0、DA 改写 |
+| SRv6 TE 经 waypoint | `srv6-te-waypoint`、`hotplug-te-nonmember-pku` | waypoint C 上抓包，`segleft` 1→0、DA 改写；非成员 waypoint 安装/清理 `transit_sid`/`sid_fib` |
 | 真实业务流量（TCP/HTTP） | `tcp-*`、`http-*` | iperf 传输量非零、curl 200 + 1MB |
 | 端点 MTU 覆盖 SRv6 开销 | `mtu-endpoint-vs-srv6` | 1352 字节通、1400 字节被拒 |
 | BUM 复制 | `bum-net3` | ff02::1 |
@@ -184,21 +184,31 @@ sudo ip netns exec <cl_bj_1 的 ns> tcpdump -i any -nn 'udp port 4789'
 `configs/*.json` 的 `te_paths` 给某条 L3VPN 路径指定一个 waypoint 站点：
 
 ```json
-"te_paths": [{"network": 1, "src": "bj", "dst": "sh", "via": "zhz"}]
+"te_paths": [
+  {"network": 1, "src": "bj", "dst": "sh", "via": "zhz"},
+  {"network": 2, "src": "bj", "dst": "sh", "via": "chq"},
+  {"network": 25, "src": "bj", "dst": "sh", "via": "pku"}
+]
 ```
 
 - 入口 E：`l3_fib` 配 `srv6_encap_te`，`segment[0]` = 目的 SID、`segment[1]` = waypoint SID，
   `hdrExtLen=4`、`lastEntry=1`、`segmentsLeft=1`，外层 DA = waypoint SID；
 - waypoint E：`transit_sid` 命中本机 SID → `srv6_end`（`segmentsLeft--`、DA 改写），
   再按 `sid_fib`（站点 /48 → 核心口）转发回 C；C 不参与 SRv6 处理；
+  waypoint 可以不是切片成员，此时该站点 C 只增加一条到本地 E 的 SID 邻居，
+  E 上安装 `transit_sid` 和 `sid_fib`，不安装该切片的 VRF/FIB；
+  多个 TE 切片共用 waypoint 时 `sid_fib` 去重，删除最后一个使用者时清理；
 - 目的 E：`segmentsLeft=0` 命中 `local_sid` 正常解封装；
-- 抓包断言（`srv6-te-waypoint`）：waypoint 的 C 上能看到
-  `seg1=1, DA=zhz SID` 进、`segleft=0, DA=sh SID` 出。
+- 抓包断言（`srv6-te-waypoint` / `srv6-te-waypoint-nonmember`）：waypoint 的 C 上能看到
+  `seg1=1, DA=waypoint SID` 进、`segleft=0, DA=sh SID` 出。
+  切片 2 的 waypoint `chq` 不是切片成员；热加/删切片 25 的 waypoint `pku`
+  也非成员，删除后 `transit_sid`/`sid_fib` 清理干净。
 
 waypoint 选在环上的绕行点（郑州 `zhz`）而不是默认最短路径上的济南 `jnn`，
 否则 TE 与默认路径重合，用例无法证明“绕开默认路径”。
 
 限制：只支持 L3VPN 和单个 waypoint；3 段以上/压缩 SID 的报文会被丢弃。
+waypoint 的 `sid` 仍按 `(network, site)` 分配，非成员站点只在承担 TE 时安装对应表项。
 
 ## 业务流量用例
 

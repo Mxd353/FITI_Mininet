@@ -226,17 +226,26 @@ def _install_switch_tables(net, cfg, names, switch_ports, macs, evpn_routes):
                  [c_port, macs[site.abbr]['e_c'], c_dmac, 0])
 
         # SRv6 TE waypoint：本机 SID 在 segmentsLeft > 0 时做 End，
-        # 改写后的目的 SID 按站点 /48 送核心口。
-        for network in cfg.l3_networks_for_site(site):
-            if all(item.abbr != site.abbr
-                   for item in cfg.te_waypoints(network)):
-                continue
+        # 改写后的目的 SID 按站点 /48 送核心口。waypoint 不必是该切片成员。
+        waypoint_networks = [
+            network for network in cfg.l3_networks()
+            if any(item.abbr == site.abbr
+                   for item in cfg.te_waypoints(network))
+        ]
+        for network in waypoint_networks:
             _add(commands[e], names, 'transit_sid', 'srv6_end',
                  ['%s/128' % cfg.srv6_sid(network, site)])
+        # sid_fib 的键是 underlay /48，不区分切片；多个 TE 切片共用同一
+        # waypoint 时只安装一次，避免 DUPLICATE_ENTRY。
+        waypoint_targets = {}
+        for network in waypoint_networks:
             for target in cfg.network_sites(network):
-                _add(commands[e], names, 'sid_fib', 'forward_sid',
-                     [cfg.underlay_network(target)],
-                     [c_port, macs[site.abbr]['e_c'], c_dmac])
+                waypoint_targets[target.id] = target
+        for target in sorted(waypoint_targets.values(),
+                             key=lambda item: item.id):
+            _add(commands[e], names, 'sid_fib', 'forward_sid',
+                 [cfg.underlay_network(target)],
+                 [c_port, macs[site.abbr]['e_c'], c_dmac])
 
         # L2VPN: SRv6 by default; VXLAN remains available as a fallback.
         # Known unicast is keyed by remote cloud MAC.  BUM traffic uses a
@@ -598,6 +607,15 @@ def _configure_routers(net, cfg, macs):
                   % (sid, fake_e_mac, c_e_intf.name))
         for network in cfg.l2_networks_for_site(site):
             sid = cfg.l2_sid(network, site)
+            c.cmd('ip -6 neigh replace %s lladdr %s dev %s nud permanent'
+                  % (sid, fake_e_mac, c_e_intf.name))
+        # Non-member TE waypoint: C still needs to deliver the waypoint SID
+        # packets to the local E so transit_sid can run.
+        for network in cfg.l3_networks():
+            if all(item.abbr != site.abbr
+                   for item in cfg.te_waypoints(network)):
+                continue
+            sid = cfg.srv6_sid(network, site)
             c.cmd('ip -6 neigh replace %s lladdr %s dev %s nud permanent'
                   % (sid, fake_e_mac, c_e_intf.name))
 

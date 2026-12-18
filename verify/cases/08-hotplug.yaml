@@ -112,3 +112,49 @@ cases:
         table: vlan_map
         keys: [3523]
         present: false
+
+  - name: hotplug-te-nonmember-pku
+    tags: [core, hotplug, te, sparse]
+    requires_sites: [pku, sh]
+    description: 热加带 TE 的切片，非成员 waypoint pku 安装 transit_sid/sid_fib；删除后清理干净
+    steps:
+      - type: slice_add
+        id: 25
+        vpn: l3
+        sites: [bj, sh]
+      - type: sleep
+        seconds: 2
+      - type: ping
+        node: cl_bj_1
+        iface: 240a:a806:25:1::10
+        target: 240a:a806:25:2::10
+        expect: pass
+      - type: p4_entry
+        switch: E_pku
+        table: vlan_map
+        keys: [3525]
+        present: false
+      - type: p4_entry
+        switch: E_pku
+        table: transit_sid
+        keys: ["fd00:0:9:1::1:19/128"]
+        present: true
+      - type: p4_entry
+        switch: E_pku
+        table: sid_fib
+        keys: ["fd00:0:2::/48"]
+        present: true
+      - type: slice_del
+        id: 25
+      - type: sleep
+        seconds: 1
+      - type: p4_entry
+        switch: E_pku
+        table: transit_sid
+        keys: ["fd00:0:9:1::1:19/128"]
+        present: false
+      - type: p4_entry
+        switch: E_pku
+        table: sid_fib
+        keys: ["fd00:0:2::/48"]
+        present: false

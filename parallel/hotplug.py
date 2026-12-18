@@ -17,6 +17,7 @@ config JSON（重启丢失）。
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
@@ -26,7 +27,7 @@ from parallel.config import Network, ParallelConfig
 from parallel.control import (_action_name, _add, _cmd, _core_next,
                               _host_intf, _host_mac, _port_maps, _run_ip,
                               _set_addr, _site_macs)
-from parallel.evpn import build_evpn_routes
+from parallel.evpn import build_evpn_routes, validate_evpn_routes
 from parallel.p4 import runtime_names
 from parallel.topology import c_name, cloud_name, e_name, s1_name
 
@@ -101,6 +102,17 @@ def validate_slice(cfg: ParallelConfig, net_id: int, vpn: str,
         raise HotplugError('未知站点: %s' % ','.join(missing))
     network = Network(id=net_id, vpn=vpn, vlan=net_id + 3500,
                       sites=tuple(sites))
+    te_paths = [path for path in cfg.te_paths
+                if path.network == net_id]
+    if te_paths and vpn != 'l3':
+        raise HotplugError('切片 %d 配置了 TE 路径，只支持 L3VPN' % net_id)
+    for path in te_paths:
+        for name in (path.src, path.dst):
+            if name not in sites:
+                raise HotplugError('切片 %d 的 TE 路径站点 %s 必须是切片成员'
+                                   % (net_id, name))
+        if path.via not in known:
+            raise HotplugError('TE 路径 waypoint 未知站点: %s' % path.via)
     usage = _capacity_usage(cfg, [network])
     for name, value in usage.items():
         if value > TABLE_SIZES[name]:
@@ -154,9 +166,19 @@ def _l3_entries(cfg, network, site, routes, switch_ports, macs, net):
                              network.vlan]))
         else:
             local = routes.l3_route(network.id, site.abbr)
-            entries.append(('l3_fib', 'srv6_encap',
-                            [network.id, route.prefix],
-                            [local.sid, route.sid, e_c_mac, c_dmac, c_port]))
+            target = cfg.site(route.origin)
+            via = cfg.te_via(network, site, target)
+            if via is not None:
+                entries.append((
+                    'l3_fib', 'srv6_encap_te',
+                    [network.id, route.prefix],
+                    [local.sid, route.sid, cfg.srv6_sid(network, via),
+                     e_c_mac, c_dmac, c_port]))
+            else:
+                entries.append((
+                    'l3_fib', 'srv6_encap',
+                    [network.id, route.prefix],
+                    [local.sid, route.sid, e_c_mac, c_dmac, c_port]))
     for host_id in cfg.host_ids():
         for endpoint in cfg.endpoint_ids():
             entries.append(('l3_fib', 'forward_l3',
@@ -191,19 +213,31 @@ def _l2_entries(cfg, network, site, routes, switch_ports, macs, net):
     e_s1_mac = macs[site.abbr]['e_s1']
     e_c_mac = macs[site.abbr]['e_c']
 
-    local_route = routes.imet_route(network.id, site.abbr)
     remote_mac_routes, _ = _l2_remote(cfg, network, routes, site)
     entries = [('vlan_map', 'map_l2', [network.vlan], None)]
-    entries.append(('local_sid', 'srv6_l2_decap',
-                    ['%s/128' % local_route.sid],
-                    [e_ports[s1], network.vlan]))
-    for remote_site, mac_route in remote_mac_routes:
-        remote_route = routes.imet_route(network.id, remote_site.abbr)
-        entries.append(('l2_tunnel', 'srv6_l2_encap',
-                        [network.vlan, mac_route.mac],
-                        [local_route.sid, remote_route.sid,
-                         e_c_mac, c_dmac, c_port]))
-    # l2_bum / l2_rep_sid 连同 multicast group 由 _add_bum 单独安装
+    if cfg.l2_tunnel == 'srv6':
+        local_route = routes.imet_route(network.id, site.abbr)
+        entries.append(('local_sid', 'srv6_l2_decap',
+                        ['%s/128' % local_route.sid],
+                        [e_ports[s1], network.vlan]))
+        for remote_site, mac_route in remote_mac_routes:
+            remote_route = routes.imet_route(network.id, remote_site.abbr)
+            entries.append(('l2_tunnel', 'srv6_l2_encap',
+                            [network.vlan, mac_route.mac],
+                            [local_route.sid, remote_route.sid,
+                             e_c_mac, c_dmac, c_port]))
+        # l2_bum / l2_rep_sid 连同 multicast group 由 _add_bum 单独安装
+    else:
+        # VXLAN fallback：仅已知单播，无 BUM multicast group。
+        src_ip = 'fd00:0:%d:1::2' % site.id
+        for remote_site, mac_route in remote_mac_routes:
+            dst_ip = 'fd00:0:%d:1::2' % remote_site.id
+            entries.append(('l2_tunnel', 'vxlan_encap',
+                            [network.vlan, mac_route.mac],
+                            [src_ip, dst_ip, e_c_mac, c_dmac, c_port,
+                             network.id]))
+        entries.append(('vxlan_map', 'vxlan_decap',
+                        [network.id], [e_ports[s1]]))
     return entries
 
 
@@ -227,7 +261,7 @@ def _dump_handles(switch, table, match):
             if match(block)]
 
 
-def _delete_slice_entries(net, site, names, network):
+def _delete_slice_entries(net, cfg, site, names, network):
     """按 entry handle 删除该切片在 E 上的表项（CLI 只支持按 handle 删）。"""
     switch = net.get(e_name(site))
     vlan_hex = '%x' % network.vlan
@@ -252,10 +286,16 @@ def _delete_slice_entries(net, site, names, network):
         matchers = {
             'vlan_map': vlan_match,
             'l2_tunnel': vlan_match,
-            'l2_bum': vlan_match,
-            'l2_rep_sid': vlan_match,
             'local_sid': sid_match,
         }
+        if cfg.l2_tunnel == 'srv6':
+            matchers.update({
+                'l2_bum': vlan_match,
+                'l2_rep_sid': vlan_match,
+            })
+        else:
+            matchers['vxlan_map'] = lambda text: bool(
+                re.search(r'EXACT\s+0*%x\b' % network.id, text))
     for table, match in matchers.items():
         handles = _dump_handles(switch, names['tables'][table], match)
         if handles:
@@ -510,14 +550,159 @@ def _del_slice_routes(net, cfg, network, site):
 
 
 # ---------------------------------------------------------------------------
+# SRv6 TE waypoint（支持非切片成员站点）
+# ---------------------------------------------------------------------------
+
+def _ipv6_hex(value):
+    return ipaddress.IPv6Address(str(value)).packed.hex()
+
+
+def _te_targets_by_waypoint(cfg, networks):
+    """返回 {waypoint_abbr: {目标站点 ID}}，只统计仍活跃的 TE 切片。"""
+    result = {}
+    for network in networks:
+        if network.vpn != 'l3':
+            continue
+        if not any(path.network == int(network.id)
+                   for path in cfg.te_paths):
+            continue
+        for site in cfg.te_waypoints(network):
+            targets = result.setdefault(site.abbr, set())
+            for target in cfg.network_sites(network):
+                targets.add(target.id)
+    return result
+
+
+def _add_te_waypoint(net, cfg, network, site, names, switch_ports, macs):
+    """在 waypoint E 上装本切片的 transit_sid 与缺失的 sid_fib。"""
+    e = e_name(site)
+    switch = net.get(e)
+    e_ports = switch_ports[e]
+    c_port = e_ports[c_name(site)]
+    c_dmac = _host_mac(net.get(c_name(site)), e)
+    e_c_mac = macs[site.abbr]['e_c']
+
+    sid = cfg.srv6_sid(network, site)
+    c = net.get(c_name(site))
+    c_e = _host_intf(c, e_name(site))
+    c.cmd('ip -6 neigh replace %s lladdr %s dev %s nud permanent'
+          % (sid, e_c_mac, c_e.name))
+    entries = [('transit_sid', 'srv6_end',
+                ['%s/128' % sid], None)]
+    table = names['tables']['sid_fib']
+    output = switch_cli(switch.thrift_port, ['table_dump %s' % table])
+    for target in cfg.network_sites(network):
+        key = str(cfg.underlay_network(target))
+        if _ipv6_hex(cfg.underlay_network(target).network_address) in output:
+            continue
+        entries.append(('sid_fib', 'forward_sid', [key],
+                        [c_port, e_c_mac, c_dmac]))
+    _apply_entries(net, site, names, entries)
+
+
+def _delete_te_waypoint(net, cfg, network, site, remaining_networks,
+                        names, switch_ports, macs):
+    """删除该切片在 waypoint 的 transit_sid，并清理不再需要的 sid_fib。"""
+    switch = net.get(e_name(site))
+    port = switch.thrift_port
+    sid = cfg.srv6_sid(network, site)
+    c = net.get(c_name(site))
+    c_e = _host_intf(c, e_name(site))
+    c.cmd('ip -6 neigh del %s dev %s 2>/dev/null || true'
+          % (sid, c_e.name))
+    sid_hex = _ipv6_hex(sid)
+    table = names['tables']['transit_sid']
+    handles = _dump_handles(switch, table,
+                            lambda text: sid_hex in text)
+    if handles:
+        switch_cli(port, ['table_delete %s %d'
+                          % (table, int(handle, 16)) for handle in handles])
+
+    needed = _te_targets_by_waypoint(cfg, remaining_networks).get(
+        site.abbr, set())
+    table = names['tables']['sid_fib']
+    if needed:
+        needed_hex = {
+            _ipv6_hex(cfg.underlay_network(target).network_address)
+            for target in cfg.sites if target.id in needed
+        }
+        output = switch_cli(port, ['table_dump %s' % table])
+        delete_handles = [
+            int(handle, 16)
+            for handle, block in _ENTRY_RE.findall(output)
+            if not any(key in block for key in needed_hex)
+        ]
+    else:
+        delete_handles = [
+            int(handle, 16)
+            for handle in _dump_handles(switch, table, lambda text: True)
+        ]
+    if delete_handles:
+        switch_cli(port, ['table_delete %s %d' % (table, handle)
+                          for handle in delete_handles])
+
+
+def _cleanup_te(net, cfg, network, names, switch_ports, macs,
+                remaining_networks):
+    if network.vpn != 'l3':
+        return
+    for site in cfg.te_waypoints(network):
+        try:
+            _delete_te_waypoint(net, cfg, network, site,
+                                remaining_networks, names,
+                                switch_ports, macs)
+        except Exception:
+            pass
+
+
+# ---------------------------------------------------------------------------
+# EVPN RouteTable 同步
+# ---------------------------------------------------------------------------
+
+def _evpn_routes_add(net, routes):
+    table = getattr(net, 'evpn_routes', None)
+    if table is None:
+        return []
+    added = []
+    for route in routes.values():
+        if table.advertise(route) is not None:
+            added.append(route)
+    if added:
+        errors = validate_evpn_routes(table)
+        if errors:
+            for route in added:
+                table.withdraw(route)
+            raise HotplugError('EVPN 路由校验失败: %s' % '; '.join(errors))
+    return added
+
+
+def _evpn_routes_remove(net, network):
+    table = getattr(net, 'evpn_routes', None)
+    if table is None:
+        return
+    for route in [item for item in table.values()
+                  if int(item.vni) == int(network.id)]:
+        table.withdraw(route)
+
+
+# ---------------------------------------------------------------------------
 # 对外：加 / 删
 # ---------------------------------------------------------------------------
 
 def _new_slice(cfg, net_id, vpn, sites):
     network = Network(id=net_id, vpn=vpn, vlan=net_id + 3500,
                       sites=tuple(sites))
-    mini = replace(cfg, sites=[cfg.site(abbr) for abbr in sites],
-                   networks=[network], te_paths=[])
+    te_paths = [path for path in cfg.te_paths
+                if path.network == int(net_id)]
+    mini_sites = [cfg.site(abbr) for abbr in sites]
+    known = {site.abbr for site in mini_sites}
+    for path in te_paths:
+        for abbr in (path.src, path.dst, path.via):
+            if abbr not in known:
+                known.add(abbr)
+                mini_sites.append(cfg.site(abbr))
+    mini = replace(cfg, sites=mini_sites, networks=[network],
+                   te_paths=te_paths)
     return network, mini
 
 
@@ -526,15 +711,17 @@ def _cleanup(net, cfg, network, names, switch_ports, macs, routes):
     sites = [cfg.site(abbr) for abbr in network.sites]
     for site in sites:
         try:
-            _delete_slice_entries(net, site, names, network)
+            _delete_slice_entries(net, cfg, site, names, network)
         except Exception:
             pass
-    if network.vpn == 'l2':
+    if network.vpn == 'l2' and cfg.l2_tunnel == 'srv6':
         for site in sites:
             try:
                 _del_bum(net, network, site)
             except Exception:
                 pass
+    _cleanup_te(net, cfg, network, names, switch_ports, macs,
+                cfg.networks)
     for site in sites:
         try:
             _del_slice_routes(net, cfg, network, site)
@@ -557,6 +744,7 @@ def add_slice(net, cfg: ParallelConfig, net_id, vpn, sites, names=None,
     routes = build_evpn_routes(mini, net)
     site_objs = [cfg.site(abbr) for abbr in network.sites]
 
+    added_evpn = []
     try:
         for site in site_objs:
             _add_cloud_endpoints(net, cfg, network, site)
@@ -564,13 +752,23 @@ def add_slice(net, cfg: ParallelConfig, net_id, vpn, sites, names=None,
             entries = _slice_entries(cfg, network, site, routes,
                                      switch_ports, macs, net)
             _apply_entries(net, site, names, entries)
-        if network.vpn == 'l2':
+        if network.vpn == 'l3':
+            for site in cfg.te_waypoints(network):
+                _add_te_waypoint(net, cfg, network, site, names,
+                                 switch_ports, macs)
+        if network.vpn == 'l2' and cfg.l2_tunnel == 'srv6':
             for site in site_objs:
                 _add_bum(net, cfg, network, site, routes, names,
                          switch_ports, macs)
         for site in site_objs:
             _add_slice_routes(net, cfg, network, site, macs)
+        added_evpn = _evpn_routes_add(net, routes)
     except Exception:
+        if added_evpn:
+            table = getattr(net, 'evpn_routes', None)
+            if table is not None:
+                for route in added_evpn:
+                    table.withdraw(route)
         _cleanup(net, cfg, network, names, switch_ports, macs, routes)
         raise
     cfg.networks.append(network)
@@ -587,16 +785,20 @@ def del_slice(net, cfg: ParallelConfig, net_id, names=None,
     routes = build_evpn_routes(mini, net)
 
     site_objs = [cfg.site(abbr) for abbr in network.sites]
+    remaining = [item for item in cfg.networks
+                 if item.id != network.id]
     for site in site_objs:
-        _delete_slice_entries(net, site, names, network)
-    if network.vpn == 'l2':
+        _delete_slice_entries(net, cfg, site, names, network)
+    if network.vpn == 'l2' and cfg.l2_tunnel == 'srv6':
         for site in site_objs:
             _del_bum(net, network, site)
+    _cleanup_te(net, cfg, network, names, switch_ports, macs, remaining)
     for site in site_objs:
         _del_slice_routes(net, cfg, network, site)
     for site in site_objs:
         _del_cloud_endpoints(net, cfg, network, site)
     cfg.networks.remove(network)
+    _evpn_routes_remove(net, network)
     return network
 
 

@@ -280,6 +280,18 @@
       "src": "bj",
       "dst": "sh",
       "via": "zhz"
+    },
+    {
+      "network": 2,
+      "src": "bj",
+      "dst": "sh",
+      "via": "chq"
+    },
+    {
+      "network": 25,
+      "src": "bj",
+      "dst": "sh",
+      "via": "pku"
     }
   ]
 }

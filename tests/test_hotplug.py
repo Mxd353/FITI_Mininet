@@ -64,6 +64,18 @@ class HotplugValidateTest(unittest.TestCase):
             validate_slice(fake315, 316, 'l2', list(sites))
         self.assertIn('l2_rep_sid', str(ctx.exception))
 
+    def test_te_path_validation_for_hot_add(self):
+        # configs/parallel-min.json 为尚未启动的切片 25 预先登记了 TE 路径
+        # bj->sh via pku；pku 不是切片成员，允许作为纯中转 waypoint。
+        network = validate_slice(self.cfg, 25, 'l3', ['bj', 'sh'])
+        self.assertEqual(network.id, 25)
+        with self.assertRaises(HotplugError) as ctx:
+            validate_slice(self.cfg, 25, 'l3', ['bj'])
+        self.assertIn('成员', str(ctx.exception))
+        with self.assertRaises(HotplugError) as ctx:
+            validate_slice(self.cfg, 25, 'l2', ['bj', 'sh'])
+        self.assertIn('L3VPN', str(ctx.exception))
+
     def test_usage_matches_sparse_profile(self):
         # 稀疏成员：站点只统计自己参与的切片（当前最重站点 bj 有 11 个切片）。
         usage = slice_usage(self.cfg)

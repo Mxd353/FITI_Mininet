@@ -258,13 +258,22 @@ sudo ovs-appctl fdb/show S1_bj
 "endpoints_per_host": 2,
 "endpoint_mtu": 1400,
 "te_paths": [
-    {"network": 1, "src": "bj", "dst": "sh", "via": "jnn"}
+    {"network": 1, "src": "bj", "dst": "sh", "via": "zhz"},
+    {"network": 2, "src": "bj", "dst": "sh", "via": "chq"},
+    {"network": 25, "src": "bj", "dst": "sh", "via": "pku"}
 ]
 ```
 
-`te_paths` 是静态 SRv6 TE 路径：入口站点用两段 SRH（目的 SID + waypoint SID），
+`te_paths` 是 SRv6 TE 路径：入口站点用两段 SRH（目的 SID + waypoint SID），
 waypoint 站点的 E 做 `End`（`segmentsLeft--`、改写 DA）后再转发出去。
 只支持 L3VPN、只支持一个 waypoint。
+
+- `src`/`dst` 必须是切片成员；`via` 可以是任意已知站点，包括**不承载该切片的
+  纯中转站点**（上例切片 2 的 `chq`、切片 25 的 `pku` 都不是成员）；
+- 切片尚未启动时也可以预先登记 `te_paths`（上例 network 25），热加切片时自动
+  安装源端 `srv6_encap_te` 和 waypoint 的 `transit_sid`/`sid_fib`，热删时清理；
+- 同一个 waypoint 被多个 TE 切片共享时，`sid_fib` 只安装一次并做引用清理；
+- 非成员 waypoint 所在站点的 C 路由器同样会安装到本地 E 的 SID 邻居。
 
 `configs/parallel-min.json` 是 14 站点、20 切片的稀疏验证子集：切片 1 覆盖
 bj/sh/tjn/jnn/zhz，切片 3 覆盖 bj/sh/tjn，切片 18 为只在 pku/ych 的叶子 VPN。
@@ -344,7 +353,7 @@ python3 parallel_evpn_ctl.py withdraw --file /tmp/evpn-route.json
 
 - L3 IP Prefix 的 advertise/withdraw；
 - L2 MAC/IP 已知单播的 advertise/withdraw；
-- 路由校验和 RouteTable 回滚。
+- 路由校验和 RouteTable 回滚；切片热加/删会同步更新 RouteTable。
 
 IMET/BUM multicast group 仍由静态控制面安装。
 
@@ -374,8 +383,11 @@ python3 parallel_slice_ctl.py del --id 21
 `parallel/slice_agent.py`（Unix socket）、`parallel_slice_ctl.py`（客户端）。
 
 - 支持 L3/L2 切片（L2 含 multicast group / `l2_bum` / `l2_rep_sid`）；
-- 校验 ID 1-400、重复 ID、站点合法、P4 表容量（全 L2 上限 315）；
-- add 中途失败会逆序回滚；
+- L3 切片自动按 `te_paths` 下发 `srv6_encap_te`、waypoint 的
+  `transit_sid`/`sid_fib`（支持非成员 waypoint，删除时清理）；
+- add/del 同步更新 `net.evpn_routes`（EVPN RouteTable），动态路由 agent 可见；
+- 校验 ID 1-400、重复 ID、站点合法、TE 路径端点/类型、P4 表容量；
+- add 中途失败会逆序回滚（含 TE 表项、C 邻居、EVPN 路由）；
 - 不修改 config JSON（重启后回到配置文件状态）；
 - 新端点地址要等 DAD（约 2 秒）才能发流量。
 
@@ -509,7 +521,7 @@ make parallel-stop            # 清理
 ```bash
 make parallel-stop
 make verify-dry
-make verify-min      # 14 站点 × 20 切片（稀疏成员），44 条用例
+make verify-min      # 14 站点 × 20 切片（稀疏成员），46 条用例
 make verify-full     # 41 站点
 ```
 
@@ -617,7 +629,7 @@ parallel_slice_ctl.py       切片热配置客户端
 - 没有真实 BGP/EVPN 会话、Route Reflector 或 EVPN NLRI 编解码；
 - L2 BUM multicast group 是静态生成的；
 - VXLAN 回退模式只支持已知单播；
-- SRv6 TE 目前是静态配置（`te_paths`），只支持 L3VPN 和单个 waypoint；
+- SRv6 TE 路径来自静态配置（`te_paths`），只支持 L3VPN 和单个 waypoint；waypoint 可为非切片成员，热加/删切片会同步安装/清理 TE 表项；
 - 动态 agent 只支持 L3 IP Prefix 和 L2 MAC/IP 已知单播；
 - 接入交换机是 OVS，L2 转发靠 MAC 学习，不是 EVPN 下发的静态 FIB；
 - 41 台 BMv2 仍然占用较多资源，全量启动较慢；

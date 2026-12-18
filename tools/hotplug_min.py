@@ -201,6 +201,9 @@ def main(argv=None):
                                {'cmd': 'add', 'id': 24, 'vpn': 'l3',
                                 'sites': ['bj', 'sh']})
             result['agent_add_ok'] = bool(resp.get('ok'))
+            result['agent_evpn_routes_after_add'] = sum(
+                1 for route in net.evpn_routes.values()
+                if route.vni == 24)
             resp = ctl_request('/tmp/parallel_slice_test.sock',
                                {'cmd': 'list'})
             result['agent_list_has_24'] = any(
@@ -209,6 +212,9 @@ def main(argv=None):
             resp = ctl_request('/tmp/parallel_slice_test.sock',
                                {'cmd': 'del', 'id': 24})
             result['agent_del_ok'] = bool(resp.get('ok'))
+            result['agent_evpn_routes_after_del'] = sum(
+                1 for route in net.evpn_routes.values()
+                if route.vni == 24)
         finally:
             stop_slice_agent(agent)
 

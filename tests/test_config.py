@@ -61,6 +61,17 @@ class IfnameLengthTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_config(handle.name)
 
+    def test_te_waypoint_can_be_nonmember(self):
+        cfg = load_config(_path('configs', 'parallel-min.json'))
+        network = cfg.network(2)
+        self.assertNotIn('chq', network.sites)
+        via = cfg.te_via(network, cfg.site('bj'), cfg.site('sh'))
+        self.assertEqual(via.abbr, 'chq')
+        self.assertEqual([site.abbr for site in cfg.te_waypoints(network)],
+                         ['chq'])
+        # 尚未启动的切片也可以预先登记 TE 路径
+        self.assertTrue(any(path.network == 25 for path in cfg.te_paths))
+
     def test_real_configs_fit(self):
         for name in ('parallel.json', 'parallel-min.json'):
             cfg = load_config(_path('configs', name))
