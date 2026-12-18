@@ -7,7 +7,10 @@ import os
 import tempfile
 import unittest
 
-from parallel.config import IFNAME_MAX, load_config
+from parallel.config import (IFNAME_MAX, Network,
+                             config_has_network, config_network_ids,
+                             load_config, persist_network, unpersist_network)
+from parallel.hotplug import list_slices
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -71,6 +74,63 @@ class IfnameLengthTest(unittest.TestCase):
                          ['chq'])
         # 尚未启动的切片也可以预先登记 TE 路径
         self.assertTrue(any(path.network == 25 for path in cfg.te_paths))
+
+    def test_persist_network_roundtrip(self):
+        raw = json.loads(open(_path('configs', 'parallel-min.json'),
+                              encoding='utf-8').read())
+        raw['fiti_topology'] = _path('configs', 'fiti.json')
+        handle = tempfile.NamedTemporaryFile(
+            'w', suffix='.json', delete=False, encoding='utf-8')
+        try:
+            json.dump(raw, handle, ensure_ascii=False, indent=2)
+        finally:
+            handle.close()
+        self.addCleanup(os.unlink, handle.name)
+
+        cfg = load_config(handle.name)
+        network = Network(id=54, vpn='l2', vlan=3554,
+                          sites=('bj', 'sh'))
+        persist_network(handle.name, network)
+        self.assertIn(54, config_network_ids(handle.name))
+        self.assertTrue(config_has_network(handle.name, 54))
+
+        reloaded = load_config(handle.name)
+        self.assertEqual(reloaded.network(54).sites, ('bj', 'sh'))
+        self.assertEqual(reloaded.network(54).vpn, 'l2')
+        with open(handle.name, encoding='utf-8') as item:
+            saved = json.load(item)
+        self.assertEqual(len(saved['te_paths']), 3)
+        self.assertEqual(saved['networks'][-1]['sites'], ['bj', 'sh'])
+
+        # 非永久切片列表标记为 persistent=False，配置内的为 True
+        cfg.networks.append(Network(id=55, vpn='l3', vlan=3555,
+                                    sites=('bj', 'sh')))
+        items = {item['id']: item for item in list_slices(cfg)}
+        self.assertTrue(items[1]['persistent'])
+        self.assertFalse(items[55]['persistent'])
+        cfg.networks.pop()
+
+        with self.assertRaises(ValueError):
+            persist_network(handle.name, network)
+        self.assertTrue(unpersist_network(handle.name, 54))
+        self.assertNotIn(54, config_network_ids(handle.name))
+        self.assertNotIn(54, [item.id for item in load_config(handle.name).networks])
+
+    def test_empty_networks_allowed(self):
+        raw = json.loads(open(_path('configs', 'parallel-min.json'),
+                              encoding='utf-8').read())
+        raw['fiti_topology'] = _path('configs', 'fiti.json')
+        raw['networks'] = []
+        raw.pop('te_paths', None)
+        handle = tempfile.NamedTemporaryFile(
+            'w', suffix='.json', delete=False, encoding='utf-8')
+        try:
+            json.dump(raw, handle, ensure_ascii=False, indent=2)
+        finally:
+            handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        cfg = load_config(handle.name)
+        self.assertEqual(cfg.networks, [])
 
     def test_real_configs_fit(self):
         for name in ('parallel.json', 'parallel-min.json'):

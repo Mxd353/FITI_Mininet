@@ -23,7 +23,9 @@ from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
 from parallel.bmv2 import mc_handles, switch_cli
-from parallel.config import Network, ParallelConfig
+from parallel.config import (Network, ParallelConfig,
+                             config_has_network, config_network_ids,
+                             persist_network, unpersist_network)
 from parallel.control import (_action_name, _add, _cmd, _core_next,
                               _host_intf, _host_mac, _port_maps, _run_ip,
                               _set_addr, _site_macs)
@@ -735,7 +737,7 @@ def _cleanup(net, cfg, network, names, switch_ports, macs, routes):
 
 
 def add_slice(net, cfg: ParallelConfig, net_id, vpn, sites, names=None,
-              switch_ports=None, macs=None):
+              switch_ports=None, macs=None, persistent=False):
     network = validate_slice(cfg, net_id, vpn, sites)
     _, mini = _new_slice(cfg, network.id, network.vpn, list(network.sites))
     names = names or runtime_names(cfg.p4_json)
@@ -772,12 +774,25 @@ def add_slice(net, cfg: ParallelConfig, net_id, vpn, sites, names=None,
         _cleanup(net, cfg, network, names, switch_ports, macs, routes)
         raise
     cfg.networks.append(network)
+    if persistent:
+        try:
+            persist_network(cfg.path, network)
+        except Exception:
+            cfg.networks.remove(network)
+            if added_evpn:
+                table = getattr(net, 'evpn_routes', None)
+                if table is not None:
+                    for route in added_evpn:
+                        table.withdraw(route)
+            _cleanup(net, cfg, network, names, switch_ports, macs, routes)
+            raise
     return network
 
 
 def del_slice(net, cfg: ParallelConfig, net_id, names=None,
               switch_ports=None, macs=None):
     network = cfg.network(int(net_id))
+    persistent = config_has_network(cfg.path, network.id)
     names = names or runtime_names(cfg.p4_json)
     switch_ports = switch_ports or _port_maps(net, cfg)
     macs = macs or _site_macs(net, cfg)
@@ -799,9 +814,14 @@ def del_slice(net, cfg: ParallelConfig, net_id, names=None,
         _del_cloud_endpoints(net, cfg, network, site)
     cfg.networks.remove(network)
     _evpn_routes_remove(net, network)
+    if persistent:
+        unpersist_network(cfg.path, network.id)
     return network
 
 
 def list_slices(cfg: ParallelConfig) -> List[dict]:
+    persistent_ids = config_network_ids(cfg.path)
     return [{'id': item.id, 'vpn': item.vpn, 'vlan': item.vlan,
-             'sites': list(item.sites)} for item in cfg.networks]
+             'sites': list(item.sites),
+             'persistent': item.id in persistent_ids}
+            for item in cfg.networks]

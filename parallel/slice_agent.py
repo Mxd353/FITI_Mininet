@@ -4,7 +4,8 @@
 
 在已启动的 Mininet 进程内提供 Unix socket 接口，接收 JSON 请求：
 
-    {"cmd": "add",  "id": 21, "vpn": "l3", "sites": ["bj", "sh"]}
+    {"cmd": "add",  "id": 21, "vpn": "l3", "sites": ["bj", "sh"],
+     "persistent": false}
     {"cmd": "del",  "id": 21}
     {"cmd": "list"}
     {"cmd": "status"}
@@ -20,7 +21,9 @@ import os
 import socketserver
 import threading
 
-from parallel.config import DEFAULT_CONFIG, ParallelConfig, load_config
+from parallel.config import (DEFAULT_CONFIG, ParallelConfig,
+                             config_has_network, config_network_ids,
+                             load_config)
 from parallel.hotplug import (HotplugError, add_slice, del_slice, list_slices,
                               slice_usage)
 
@@ -42,20 +45,27 @@ class ParallelSliceAgent:
     def add(self, payload):
         if not isinstance(payload, dict):
             raise SliceAgentError('add 请求必须是对象')
+        persistent = payload.get('persistent', False)
+        if not isinstance(persistent, bool):
+            raise SliceAgentError('persistent 必须是布尔值')
         with self.lock:
             network = add_slice(self.net, self.cfg, payload.get('id'),
                                 payload.get('vpn', 'l3'),
-                                payload.get('sites') or [])
+                                payload.get('sites') or [],
+                                persistent=persistent)
             return {'slice': {'id': network.id, 'vpn': network.vpn,
                               'vlan': network.vlan,
-                              'sites': list(network.sites)}}
+                              'sites': list(network.sites),
+                              'persistent': persistent}}
 
     def delete(self, payload):
         if not isinstance(payload, dict):
             raise SliceAgentError('del 请求必须是对象')
         with self.lock:
+            persistent = config_has_network(self.cfg.path, payload.get('id'))
             network = del_slice(self.net, self.cfg, payload.get('id'))
-            return {'slice': {'id': network.id, 'vpn': network.vpn}}
+            return {'slice': {'id': network.id, 'vpn': network.vpn,
+                              'persistent': persistent}}
 
     def list(self):
         with self.lock:
@@ -63,7 +73,12 @@ class ParallelSliceAgent:
 
     def status(self):
         with self.lock:
+            persistent_ids = config_network_ids(self.cfg.path)
+            persistent = sum(1 for item in self.cfg.networks
+                             if item.id in persistent_ids)
             return {'slices': len(self.cfg.networks),
+                    'persistent_slices': persistent,
+                    'ephemeral_slices': len(self.cfg.networks) - persistent,
                     'usage': slice_usage(self.cfg)}
 
     def handle(self, request):

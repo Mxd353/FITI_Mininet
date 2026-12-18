@@ -7,6 +7,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import os
+import tempfile
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -300,8 +301,10 @@ def _load_sites(raw) -> List[Site]:
 
 
 def _load_networks(raw, site_abbrs) -> List[Network]:
-    if not isinstance(raw, list) or not raw:
-        raise ValueError('parallel.json: networks 必须是非空列表')
+    if raw is None:
+        raw = []
+    if not isinstance(raw, list):
+        raise ValueError('parallel.json: networks 必须是列表')
     networks = []
     seen = set()
     known_sites = set(site_abbrs)
@@ -470,6 +473,106 @@ def _check_ifname_length(sites, networks, hosts_per_site,
     if problems:
         raise ValueError('站点简称过长，接口名超过 %d 字节: %s'
                          % (IFNAME_MAX, ', '.join(sorted(set(problems))[:4])))
+
+
+# ---------------------------------------------------------------------------
+# 运行时切片持久化（写回 config JSON）
+# ---------------------------------------------------------------------------
+
+def _detect_json_indent(text):
+    for line in text.splitlines():
+        stripped = line.lstrip(' \t')
+        if stripped and len(stripped) < len(line):
+            return line[:len(line) - len(stripped)]
+    return 2
+
+
+def _write_config_atomic(path, raw, original):
+    text = json.dumps(raw, ensure_ascii=False,
+                      indent=_detect_json_indent(original)) + '\n'
+    directory = os.path.dirname(path) or '.'
+    fd, tmp = tempfile.mkstemp(dir=directory, prefix='.parallel-config-',
+                               suffix='.tmp', text=True)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            handle.write(text)
+        try:
+            os.chmod(tmp, os.stat(path).st_mode & 0o7777)
+        except OSError:
+            pass
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _read_config_raw(path):
+    with open(path, encoding='utf-8') as handle:
+        original = handle.read()
+    return json.loads(original), original
+
+
+def config_network_ids(path) -> set:
+    """返回 config JSON 中声明的切片 ID 集合（即永久配置）。"""
+    try:
+        raw, _ = _read_config_raw(os.path.abspath(path))
+    except (OSError, ValueError, TypeError):
+        return set()
+    result = set()
+    for entry in raw.get('networks') or []:
+        if isinstance(entry, dict) and 'id' in entry:
+            try:
+                result.add(int(entry['id']))
+            except (TypeError, ValueError):
+                pass
+    return result
+
+
+def config_has_network(path, network_id) -> bool:
+    try:
+        return int(network_id) in config_network_ids(path)
+    except (TypeError, ValueError):
+        return False
+
+
+def persist_network(path, network):
+    """把切片写入 config JSON 的 networks；原子替换原文件。"""
+    path = os.path.abspath(path)
+    raw, original = _read_config_raw(path)
+    networks = raw.get('networks')
+    if networks is None:
+        networks = []
+        raw['networks'] = networks
+    if not isinstance(networks, list):
+        raise ValueError('配置 networks 必须是列表')
+    if any(isinstance(entry, dict)
+           and int(entry.get('id', -1)) == int(network.id)
+           for entry in networks):
+        raise ValueError('配置中已存在切片 %d' % network.id)
+    networks.append({
+        'id': int(network.id),
+        'vpn': network.vpn,
+        'sites': list(network.sites),
+    })
+    _write_config_atomic(path, raw, original)
+
+
+def unpersist_network(path, network_id):
+    """从 config JSON 的 networks 删除指定切片；返回是否修改了文件。"""
+    path = os.path.abspath(path)
+    raw, original = _read_config_raw(path)
+    networks = raw.get('networks') or []
+    kept = [entry for entry in networks
+            if not (isinstance(entry, dict)
+                    and int(entry.get('id', -1)) == int(network_id))]
+    if len(kept) == len(networks):
+        return False
+    raw['networks'] = kept
+    _write_config_atomic(path, raw, original)
+    return True
 
 
 def dump_config(cfg: ParallelConfig) -> None:

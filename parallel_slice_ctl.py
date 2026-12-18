@@ -37,8 +37,12 @@ def main(argv=None):
     add.add_argument('--vpn', choices=('l3', 'l2'), default='l3')
     add.add_argument('--sites', required=True,
                      help='逗号分隔的站点简称，如 bj,sh')
+    add.add_argument('--persistent', '--permanent', dest='persistent',
+                     action='store_true',
+                     help='永久配置：写回 config JSON，重启后仍保留')
 
-    delete = sub.add_parser('del', help='热删一个切片')
+    delete = sub.add_parser(
+        'del', help='热删一个切片（永久配置会同时从 config JSON 移除）')
     delete.add_argument('--id', type=int, required=True)
 
     sub.add_parser('list')
@@ -48,7 +52,7 @@ def main(argv=None):
     if args.cmd == 'add':
         sites = [item.strip() for item in args.sites.split(',') if item.strip()]
         payload = {'cmd': 'add', 'id': args.id, 'vpn': args.vpn,
-                   'sites': sites}
+                   'sites': sites, 'persistent': bool(args.persistent)}
     elif args.cmd == 'del':
         payload = {'cmd': 'del', 'id': args.id}
     else:

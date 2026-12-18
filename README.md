@@ -368,14 +368,17 @@ IMET/BUM multicast group 仍由静态控制面安装。
 运行时增删切片（不重启拓扑，已有切片流量不受影响）：
 
 ```bash
-# 热加一个 L3 切片 21（bj、sh 两站点）
+# 热加一个 L3 切片 21（bj、sh 两站点）；默认仅运行时有效
 python3 parallel_slice_ctl.py add --id 21 --vpn l3 --sites bj,sh
 
-# 查看当前切片 / 表容量占用
+# 永久配置：写回 config JSON，重启后仍然生效
+python3 parallel_slice_ctl.py add --id 21 --vpn l3 --sites bj,sh --persistent
+
+# 查看当前切片（含 persistent 标记）/ 表容量占用
 python3 parallel_slice_ctl.py list
 python3 parallel_slice_ctl.py status
 
-# 热删
+# 热删；如果该切片是永久配置，同时从 config JSON 移除
 python3 parallel_slice_ctl.py del --id 21
 ```
 
@@ -388,7 +391,10 @@ python3 parallel_slice_ctl.py del --id 21
 - add/del 同步更新 `net.evpn_routes`（EVPN RouteTable），动态路由 agent 可见；
 - 校验 ID 1-400、重复 ID、站点合法、TE 路径端点/类型、P4 表容量；
 - add 中途失败会逆序回滚（含 TE 表项、C 邻居、EVPN 路由）；
-- 不修改 config JSON（重启后回到配置文件状态）；
+- 热加默认不修改 config JSON（重启后回到配置文件状态）；加 `--persistent`
+  （或 JSON 请求 `"persistent": true`）会把切片写回 `config JSON` 的
+  `networks`（原子替换文件），重启后仍存在；删除永久切片会同步从配置移除；
+  `list` 返回每个切片的 `persistent` 标记，`status` 返回永久/临时数量；
 - 新端点地址要等 DAD（约 2 秒）才能发流量。
 
 端到端验证（需要 root）：
