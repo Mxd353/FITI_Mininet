@@ -62,6 +62,10 @@ def main(argv=None):
                         help='切片热配置 agent 的 Unix socket')
     parser.add_argument('--no-slice-agent', action='store_true',
                         help='不启动切片热配置 agent')
+    parser.add_argument('--pingmesh-socket', default='/tmp/parallel_pingmesh.sock',
+                        help='Pingmesh 控制服务的 Unix socket')
+    parser.add_argument('--no-pingmesh-service', action='store_true',
+                        help='不启动 Pingmesh 控制服务')
     parser.add_argument('--p4-json', default=None,
                         help='P4 编译产物路径')
     parser.add_argument('--thrift-base', type=int, default=None,
@@ -88,6 +92,7 @@ def main(argv=None):
     net = None
     evpn_agent = None
     slice_agent = None
+    pingmesh_service = None
     try:
         net = build_parallel_net(
             cfg,
@@ -105,6 +110,11 @@ def main(argv=None):
             from parallel.slice_agent import start_slice_agent
             slice_agent = start_slice_agent(net, cfg, args.slice_socket)
             print('*** slice agent: %s' % slice_agent.socket_path)
+        if not args.no_install and not args.no_pingmesh_service:
+            from parallel.pingmesh import start_pingmesh_service
+            pingmesh_service = start_pingmesh_service(
+                net, cfg, args.pingmesh_socket)
+            print('*** Pingmesh service: %s' % pingmesh_service.socket_path)
         if args.no_cli:
             while True:
                 time.sleep(1)
@@ -113,6 +123,9 @@ def main(argv=None):
         print('\n*** 收到中断，正在清理')
         return 130
     finally:
+        if pingmesh_service is not None:
+            from parallel.pingmesh import stop_pingmesh_service
+            stop_pingmesh_service(pingmesh_service)
         if slice_agent is not None:
             from parallel.slice_agent import stop_slice_agent
             stop_slice_agent(slice_agent)

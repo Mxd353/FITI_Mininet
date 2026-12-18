@@ -13,7 +13,8 @@
 - L2VPN BUM ingress replication；
 - C2/FIX 公网静态接入；
 - EVPN 路由模型和动态路由 agent；
-- 切片热配置（运行时增删 L3/L2 切片，slice agent）。
+- 切片热配置（运行时增删 L3/L2 切片，slice agent）；
+- Pingmesh 主动探测（端点 agent + 控制器 + 结果采集）。
 
 真实 BGP/EVPN 控制面尚未接入，SID、C 路由和公网路由仍以静态配置为主。
 
@@ -403,6 +404,61 @@ python3 parallel_slice_ctl.py del --id 21
 sudo python3 tools/hotplug_min.py
 ```
 
+## Pingmesh 主动探测
+
+探针由切片成员站点上的云主机端点 agent 发出：每个 `cl_<site>_<host>`
+netns 内启动一个轻量 agent，控制器通过 Unix socket 下发探测任务；agent 用
+`ping6 -I <切片源地址>` 绑定切片端点源地址，报文会经过该切片的策略路由、
+VLAN、E 的 VRF/VSI 和 SRv6/L2 隧道到达同切片远端端点。
+
+### 独立运行一轮
+
+```bash
+# 14 站点 20 切片全部探测（site 模式：每站点一个代表端点）
+make pingmesh-min
+
+# 只探测切片 1,2,3；输出到指定目录
+sudo python3 tools/pingmesh.py --config configs/parallel-min.json \
+    --slices 1,2,3 --rounds 1 --out runs/pingmesh/demo
+```
+
+输出：
+
+```text
+runs/pingmesh/<时间戳>/probes.jsonl   # 每条探测明细
+runs/pingmesh/<时间戳>/summary.json   # 整体与按切片汇总
+```
+
+`--scope site`（默认）每个成员站点选 host1/endpoint1 一个代表端点；
+`--scope endpoint` 使用主机/端点的全部组合，并跳过同一云主机内部的探测对。
+默认双向探测，`--one-way` 只测一个方向。
+
+### 在运行中的拓扑里使用控制服务
+
+`make parallel-run` / `make parallel-run-min` 启动时会启动 Pingmesh 服务：
+
+```text
+/tmp/parallel_pingmesh.sock
+```
+
+```bash
+python3 parallel_pingmesh_ctl.py status
+python3 parallel_pingmesh_ctl.py endpoints --slices 1,2
+python3 parallel_pingmesh_ctl.py run --slices 1,2,3 --count 3
+python3 parallel_pingmesh_ctl.py run --slices 1 --scope endpoint
+python3 parallel_pingmesh_ctl.py start --slices 1 --interval-seconds 5 --rounds 0
+python3 parallel_pingmesh_ctl.py stop
+python3 parallel_pingmesh_ctl.py results --limit 20
+```
+
+`results` 返回最近记录和整体/按切片汇总；汇总包含探测数、成功数、平均丢包率、
+平均 RTT 和最大 RTT。Pingmesh agent 只在需要探测的云主机上按需启动，退出
+拓扑时随服务一起停止。
+
+实现：`parallel/pingmesh.py`（端点发现/探测对生成/控制器/服务）、
+`parallel/pingmesh_agent.py`（云主机 netns 内探针 agent）、
+`parallel_pingmesh_ctl.py`（客户端）、`tools/pingmesh.py`（独立实验脚本）。
+
 ## 验证示例
 
 ### L3VPN（14 站点最小验证）
@@ -505,6 +561,7 @@ make parallel-evpn-dump       # 41 站点路由模型
 make parallel-evpn-dump-min   # 14 站点路由模型
 make test-evpn                # EVPN 路由模型测试
 make test-hotplug             # 切片热配置校验测试
+make test-pingmesh            # Pingmesh 端点发现/解析测试
 make test-ovs                 # OVS 接入交换机配置测试
 make test-verify              # 验收用例和配置渲染测试
 make test                     # 全部单元测试
@@ -590,6 +647,8 @@ parallel/                   并行网络实现
 ├── ovs.py                  S1/S2 的 OVS VLAN 配置
 ├── evpn.py                 EVPN 路由模型
 ├── evpn_agent.py           动态路由 agent
+├── pingmesh.py             Pingmesh 控制器 + 服务
+├── pingmesh_agent.py       云主机端点探针 agent
 ├── hotplug.py              切片热配置（增删 + 校验 + 回滚）
 ├── slice_agent.py          切片热配置 agent
 ├── control.py              E 的静态 P4 表项
@@ -625,6 +684,7 @@ parallel_net.py             并行网络 CLI
 parallel_evpn.py            EVPN 路由模型 CLI
 parallel_evpn_ctl.py        agent 客户端
 parallel_slice_ctl.py       切片热配置客户端
+parallel_pingmesh_ctl.py    Pingmesh 控制客户端
 ```
 
 ## 已知限制

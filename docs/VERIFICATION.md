@@ -157,6 +157,27 @@ L2 表必须显式加默认路由。否则 `from` 表查不到目的时会继续
 | BGP EVPN 会话 | 无 | 未实现 |
 | 链路故障收敛 | `link-down-bj-tjn` | 只能验证 down/up，不做收敛 |
 
+## Pingmesh 主动探测
+
+Pingmesh 的探针从切片成员站点的云主机 netns 端点发出，控制器和采集器不直接
+发包：
+
+- agent：每个 `cl_<site>_<host>` 内按需启动 `parallel/pingmesh_agent.py`，
+  通过 Unix socket 接收探测请求；
+- 探测命令：`ping6 -c N -i interval -W timeout -I <切片源地址> <切片目的地址>`；
+- 默认每站点取一个代表端点做同切片全 mesh，双向探测；`--scope endpoint` 可
+  展开到所有主机/端点组合；
+- 结果写为 JSONL，并汇总整体和每个切片的探测数、成功数、平均丢包、平均/最大 RTT。
+
+独立脚本：
+
+```bash
+sudo python3 tools/pingmesh.py --config configs/parallel-min.json --rounds 1
+```
+
+或使用运行中拓扑的 `/tmp/parallel_pingmesh.sock` 服务与
+`parallel_pingmesh_ctl.py`。
+
 ## 宿主机 VXLAN 建模
 
 站点内两台 PM 都在同一台物理机上，PM 之间用 VXLAN 互通（VNI = 网络 ID），
