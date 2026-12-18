@@ -64,12 +64,16 @@ class HotplugValidateTest(unittest.TestCase):
             validate_slice(fake315, 316, 'l2', list(sites))
         self.assertIn('l2_rep_sid', str(ctx.exception))
 
-    def test_usage_matches_measured(self):
+    def test_usage_matches_sparse_profile(self):
+        # 稀疏成员：站点只统计自己参与的切片（当前最重站点 bj 有 11 个切片）。
         usage = slice_usage(self.cfg)
-        self.assertEqual(usage['l3_fib'], 330)
-        self.assertEqual(usage['l2_tunnel'], 520)
-        self.assertEqual(usage['l2_rep_sid'], 130)
-        self.assertEqual(usage['vrf_map'], 140)
+        self.assertEqual(usage['l3_fib'], 82)
+        self.assertEqual(usage['l2_tunnel'], 64)
+        self.assertEqual(usage['l2_rep_sid'], 16)
+        self.assertEqual(usage['vrf_map'], 26)
+        self.assertEqual(usage['local_sid'], 11)
+        self.assertEqual(usage['vlan_map'], 11)
+        self.assertEqual(usage['l2_bum'], 5)
 
 
 if __name__ == '__main__':

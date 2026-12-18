@@ -447,8 +447,7 @@ def _add_slice_routes(net, cfg, network, site, macs):
             c.cmd('ip -6 route replace %s via %s dev %s'
                   % (cfg.business_network(network, target),
                      next_hop, intf.name))
-        c.cmd('ip -6 route replace %s via %s dev %s'
-              % (cfg.underlay_network(target), next_hop, intf.name))
+        # underlay /48 路由由基础控制面全局安装，切片只负责业务前缀。
 
     for host_id in cfg.host_ids():
         cloud = net.get(cloud_name(site, host_id))

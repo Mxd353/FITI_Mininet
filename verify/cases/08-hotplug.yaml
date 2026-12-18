@@ -75,3 +75,40 @@ cases:
         table: vlan_map
         keys: [3522]
         present: false
+
+  - name: hotplug-sparse-transit-pku-ych
+    tags: [core, hotplug, sparse]
+    requires_sites: [pku, ych]
+    description: 稀疏切片的默认路径经过非成员中转站点（pku-bj-xa-ych），验证 underlay 路由与成员无关
+    steps:
+      - type: slice_add
+        id: 23
+        vpn: l3
+        sites: [pku, ych]
+      - type: sleep
+        seconds: 2
+      - type: ping
+        node: cl_pku_1
+        iface: 240a:a806:23:9::10
+        target: 240a:a806:23:39::10
+        expect: pass
+      # bj 不是该切片的成员，不应安装切片表项
+      - type: p4_entry
+        switch: E_bj
+        table: vlan_map
+        keys: [3523]
+        present: false
+      # underlay /48 全局可达，即使 bj 不参与该切片
+      - type: linux_route
+        node: C_bj
+        match: "fd00:0:39::/48"
+        present: true
+      - type: slice_del
+        id: 23
+      - type: sleep
+        seconds: 1
+      - type: p4_entry
+        switch: E_pku
+        table: vlan_map
+        keys: [3523]
+        present: false

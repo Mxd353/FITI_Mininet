@@ -249,12 +249,21 @@ class RenderTest(unittest.TestCase):
         rows = render_sim(self.cfg).strip().splitlines()
         hosts = self.cfg.hosts_per_site
         endpoints = self.cfg.endpoints_per_host
-        self.assertEqual(len(rows),
-                         1 + len(self.cfg.sites) * len(self.cfg.networks)
-                         * hosts * endpoints)
+        memberships = sum(len(network.sites) for network in self.cfg.networks)
+        self.assertEqual(len(rows), 1 + memberships * hosts * endpoints)
         self.assertIn('3501', rows[1])
         self.assertIn('fd00:0:1:1::1:1', rows[1])
         self.assertIn('240a:a806:1:1::11', rows[2])
+
+    def test_sparse_slice_membership(self):
+        self.assertTrue(all(len(network.sites) < len(self.cfg.sites)
+                            for network in self.cfg.networks))
+        counts = {'bj': 0, 'sh': 0, 'nch': 0}
+        for network in self.cfg.networks:
+            for abbr in counts:
+                if abbr in network.sites:
+                    counts[abbr] += 1
+        self.assertGreater(counts['bj'], counts['nch'])
 
     def test_ovs_lines(self):
         lines = render_ovs(self.cfg).strip().splitlines()

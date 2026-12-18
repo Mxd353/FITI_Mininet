@@ -151,7 +151,10 @@ def _install_switch_tables(net, cfg, names, switch_ports, macs, evpn_routes):
         # EVPN control-plane route objects drive the L3VPN table entries.
         # VRF and prefix routes come from IP Prefix routes; local SIDs come
         # from the same route objects so static and future BGP modes agree.
-        l3_routes = evpn_routes.l3_routes()
+        site_l3_ids = {network.id
+                       for network in cfg.l3_networks_for_site(site)}
+        l3_routes = [route for route in evpn_routes.l3_routes()
+                     if route.vni in site_l3_ids]
         for route in sorted(l3_routes, key=lambda item: (item.vni, item.prefix)):
             _add(commands[e], names, 'vrf_map', 'map_vrf',
                  [route.prefix], [route.vni])
@@ -558,10 +561,29 @@ def _configure_core_neighbors(net, cfg):
         c_dst.cmd('ip -6 neigh replace %s lladdr %s dev %s nud permanent'
                   % (cfg.core_neighbor(dst, src), mac_src, intf_dst.name))
 
+def _configure_underlay_routes(net, cfg):
+    """Install global underlay /48 reachability between all active sites.
+
+    SRv6 locators live in the underlay and must be reachable through every
+    transit C router regardless of VPN membership.  Installing these routes
+    per slice breaks sparse slices whose shortest path crosses a site that
+    is not a member of that slice.
+    """
+    for site in cfg.sites:
+        c = net.get(c_name(site))
+        for target in cfg.sites:
+            if target.id == site.id:
+                continue
+            next_hop, intf = _core_next(net, cfg, site, target)
+            c.cmd('ip -6 route replace %s via %s dev %s'
+                  % (cfg.underlay_network(target), next_hop, intf.name))
+
+
 def _configure_routers(net, cfg, macs):
     """Configure C/A underlay routes and cloud default gateways."""
     _configure_addresses(net, cfg)
     _configure_core_neighbors(net, cfg)
+    _configure_underlay_routes(net, cfg)
     for site in cfg.sites:
         c = net.get(c_name(site))
         e = e_name(site)
@@ -594,17 +616,6 @@ def _configure_routers(net, cfg, macs):
                 c.cmd('ip -6 route replace %s via %s dev %s'
                       % (cfg.business_network(network, target),
                          next_hop, intf.name))
-
-        # Underlay /48 routes carry remote SRv6 SIDs and L2 VXLAN endpoints.
-        remote_targets = {}
-        for network in cfg.networks_for_site(site):
-            for target in cfg.network_sites(network):
-                if target.id != site.id:
-                    remote_targets[target.id] = target
-        for target in sorted(remote_targets.values(), key=lambda item: item.id):
-            next_hop, intf = _core_next(net, cfg, site, target)
-            c.cmd('ip -6 route replace %s via %s dev %s'
-                  % (cfg.underlay_network(target), next_hop, intf.name))
 
         for host_id in cfg.host_ids():
             cloud = net.get(cloud_name(site, host_id))

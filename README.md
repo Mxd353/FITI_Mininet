@@ -44,6 +44,12 @@ sudo modprobe 8021q
 推荐先启动这个子图验证全部功能：它从 41 站点 FITI 拓扑里截取，保留了
 **两个真实环 + 枢纽 + 单归叶子**，能覆盖多路径和 TE 绕行；纯链拓扑做不到。
 
+切片成员采用贴近现实的**稀疏分布**（不是每个切片占满所有站点）：20 个切片
+共 71 个站点挂接，平均每切片 3.55 站（2–9 站），热点站点 `bj` 承载 11 个切片、
+`sh` 承载 10 个，叶子和边缘站点只承载 2–4 个。每个站点只安装自己参与的切片
+表项、端点和策略路由；underlay /48 路由由基础控制面全局安装，与切片成员无关。
+需要全站点全切片的最坏情况压力配置时，使用 `configs/parallel-min-full.json`。
+
 ```bash
 make parallel-stop
 make parallel-run-min
@@ -92,7 +98,8 @@ make parallel-run
 41 台 BMv2（每站点 E）
 82 台 OVS（每站点 S1/S2）
 166 个 Linux netns（每站点 2 台云主机）
-82 个宿主机 bridge、328 个 tap veth、328 个 VXLAN 设备
+82 个宿主机 bridge；tap veth / VXLAN 数量取决于切片成员数（稀疏 4 切片共
+25 个成员站点 × 2 主机 × 2 端点 = 100 个 tap veth，50 个 VXLAN 设备）
 ```
 
 Thrift 端口段被占用时会自动向后寻找空闲端口段，也可以显式指定起始端口：
@@ -240,8 +247,9 @@ sudo ovs-appctl fdb/show S1_bj
 互联 IPv6 = 240a:a806:{网络 ID}:{100 + 站点 ID}::/64
 ```
 
-每个网络可以用 `sites` 指定成员站点。当前扩展配置为了覆盖全部节点，
-4 个网络都选择了全部 41 站点。
+每个网络可以用 `sites` 指定成员站点。`configs/parallel.json` 采用稀疏成员：
+4 个切片共 25 个站点挂接（13+4+5+3），没有切片占满全部 41 站点。
+需要全站点全切片的压力配置时，使用 `configs/parallel-full.json`。
 
 其他可选字段：
 
@@ -258,13 +266,15 @@ sudo ovs-appctl fdb/show S1_bj
 waypoint 站点的 E 做 `End`（`segmentsLeft--`、改写 DA）后再转发出去。
 只支持 L3VPN、只支持一个 waypoint。
 
-`configs/parallel-min.json` 是 14 站点、20 切片的验证子集：
+`configs/parallel-min.json` 是 14 站点、20 切片的稀疏验证子集：切片 1 覆盖
+bj/sh/tjn/jnn/zhz，切片 3 覆盖 bj/sh/tjn，切片 18 为只在 pku/ych 的叶子 VPN。
+20 个切片共 71 个成员站点，切片规模从 2 站到 9 站不等；`configs/parallel-min-full.json` 保留原来的 14 站 × 20 切片全成员
+压力配置。切片 1 的 `bj → sh` 默认路径仍经过 `tjn/jnn`，TE waypoint 仍是
+绕行的 `zhz`。
 
-```text
-bj、sh、tjn、jnn
-```
-
-在 FITI 实际拓扑中连通的北京—天津—济南—上海路径。
+稀疏切片有一个容易踩的坑：`bj → sh` 等路径会经过**非该切片成员**的中转站点，
+因此 SRv6 underlay locator 路由必须在所有 C 路由器上全局安装；若按切片成员
+安装，中转 C 会因缺少远端 /48 路由而丢包。
 
 ## EVPN 路由模型
 
@@ -281,16 +291,18 @@ bj、sh、tjn、jnn
 make parallel-evpn-dump
 ```
 
-41 站点结果：
+41 站点稀疏配置结果（切片成员 13+4+5+3）：
 
 ```text
-82 条 L3 IP Prefix
-82 条 L2 IMET
-共 164 条本地路由
+17 条 L3 IP Prefix
+8 条 L2 IMET
+共 25 条本地路由
 ```
 
-Mininet 启动后每个端点一条 MAC/IP 路由：41 站点 × 2 主机 × 2 端点 × 2 个 L2
-网络共 328 条，加上 82 条 L3 和 82 条 IMET，共 492 条。
+14 站点稀疏配置：36 条 L3 IP Prefix、35 条 L2 IMET，共 71 条本地路由。
+Mininet 启动后每个 L2 端点一条 MAC/IP 路由：41 站点配置的 8 个 L2 成员站点 ×
+2 主机 × 2 端点 = 32 条，共 57 条；14 站点配置的 35 个 L2 成员站点 × 4 = 140 条，
+共 211 条。
 
 ## 动态路由 agent
 
@@ -497,7 +509,7 @@ make parallel-stop            # 清理
 ```bash
 make parallel-stop
 make verify-dry
-make verify-min      # 14 站点 × 20 切片，43 条用例
+make verify-min      # 14 站点 × 20 切片（稀疏成员），44 条用例
 make verify-full     # 41 站点
 ```
 
@@ -568,8 +580,10 @@ parallel/                   并行网络实现
 
 configs/
 ├── fiti.json               FITI 实际拓扑数据（41 节点/43 链路）
-├── parallel.json           41 站点配置
-├── parallel-min.json       14 站点 × 20 切片验证配置
+├── parallel.json           41 站点稀疏切片配置
+├── parallel-min.json       14 站点 × 20 切片稀疏验证配置
+├── parallel-full.json      41 站点全成员压力配置（4 切片）
+├── parallel-min-full.json  14 站点 × 20 切片全成员压力配置
 └── expected/
     └── huawei-min.txt      真实设备配置基线（golden）
 
@@ -598,7 +612,7 @@ parallel_slice_ctl.py       切片热配置客户端
 ## 已知限制
 
 - 当前是 4 个静态网络，不是 需求文档的 400 个网络；
-- 4 个网络当前覆盖全部 41 站点，尚未按需求文档精确配置网络成员；
+- 默认配置采用稀疏成员（贴近现实）；全站点全切片的压力配置见 `*-full.json`；
 - SID、C 路由和公网路由仍是静态配置；
 - 没有真实 BGP/EVPN 会话、Route Reflector 或 EVPN NLRI 编解码；
 - L2 BUM multicast group 是静态生成的；
@@ -607,8 +621,9 @@ parallel_slice_ctl.py       切片热配置客户端
 - 动态 agent 只支持 L3 IP Prefix 和 L2 MAC/IP 已知单播；
 - 接入交换机是 OVS，L2 转发靠 MAC 学习，不是 EVPN 下发的静态 FIB；
 - 41 台 BMv2 仍然占用较多资源，全量启动较慢；
-- 每站点 2 主机 × 2 端点会产生 166 个 netns、82 个 bridge、328 个 tap veth、
-  328 个 VXLAN 和 656 张路由表；41 站点全量的资源占用见 VERIFICATION.md；
+- 每站点 2 主机 × 2 端点固定产生 166 个 netns、82 个 bridge；tap veth / VXLAN
+  随切片成员数增长（当前 41 站点稀疏配置为 100 tap / 50 VXLAN，全成员配置为
+  328 / 328）；资源占用见 VERIFICATION.md；
 - 同站点跨 PM 的流量走 VXLAN（VNI = 网络 ID），两个 VTEP 都在本机；
 - L2 远端主机之间依赖 ND 解析，不再逐主机下发静态邻居；
 - SRv6 封装有额外开销（L3 64B、L2 78B），端点 MTU 默认 1400（`endpoint_mtu`），
