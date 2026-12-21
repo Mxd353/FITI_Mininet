@@ -10,7 +10,7 @@ PARALLEL_P4INFO   = build/parallel_vpn.p4info.txt
         render-config path-map path-map-golden \
         parallel-run parallel-run-no-cli parallel-run-min \
         parallel-run-no-cli-min parallel-stop fix-tty \
-        pingmesh-min
+        pingmesh-min validate-segmented
 
 all: parallel-p4
 
@@ -73,6 +73,11 @@ test-pingmesh:
 pingmesh-min: parallel-p4
 	sudo python3 tools/pingmesh.py --config configs/parallel-min.json \
 		--rounds 1
+
+# 分段原子化遥测验证：netem 注入、组合 RTT、丢包定位、TE 变更与探测复用
+validate-segmented:
+	sudo python3 tools/validate_segmented.py --config configs/parallel-min.json \
+		--out runs/segmented-validation
 
 # overlay/underlay 路径映射
 path-map:

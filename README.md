@@ -433,6 +433,19 @@ runs/pingmesh/<时间戳>/summary.json   # 整体与按切片汇总
 `--scope endpoint` 使用主机/端点的全部组合，并跳过同一云主机内部的探测对。
 默认双向探测，`--one-way` 只测一个方向。
 
+### 分段遥测验证
+
+`tools/validate_segmented.py` 在 14 站点 min 拓扑上，用接口抓包时间戳把一个往返
+探测拆成接入段、PE ingress→egress 段、核心 C 段、waypoint 段和目的接入段，
+验证组合 RTT、`tc netem` 注入归因、100% 丢包定位、TE 路径变更后的缓存失效，
+以及“每对都探测”与“段复用补测”的探测数量差异：
+
+```bash
+make validate-segmented
+```
+
+结果写入 `runs/segmented-validation/report.json`。
+
 ### 在运行中的拓扑里使用控制服务
 
 `make parallel-run` / `make parallel-run-min` 启动时会启动 Pingmesh 服务：
