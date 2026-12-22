@@ -23,9 +23,10 @@ from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
 from parallel.bmv2 import mc_handles, switch_cli
-from parallel.config import (Network, ParallelConfig,
-                             config_has_network, config_network_ids,
-                             persist_network, unpersist_network)
+from parallel.config import (MAX_SLICE_ID, VLAN_OFFSET, Network,
+                             ParallelConfig, config_has_network,
+                             config_network_ids, persist_network,
+                             unpersist_network)
 from parallel.control import (_action_name, _add, _cmd, _core_next,
                               _host_intf, _host_mac, _port_maps, _run_ip,
                               _set_addr, _site_macs)
@@ -89,8 +90,9 @@ def validate_slice(cfg: ParallelConfig, net_id: int, vpn: str,
     vpn = str(vpn).lower()
     if vpn not in ('l3', 'l2'):
         raise HotplugError('切片类型必须是 l3/l2: %s' % vpn)
-    if not 1 <= net_id <= 400:
-        raise HotplugError('切片 ID 必须在 1-400: %d' % net_id)
+    if not 1 <= net_id <= MAX_SLICE_ID:
+        raise HotplugError('切片 ID 必须在 1-%d: %d'
+                           % (MAX_SLICE_ID, net_id))
     if any(item.id == net_id for item in cfg.networks):
         raise HotplugError('切片 %d 已存在' % net_id)
     sites = [str(item) for item in (sites or [])]
@@ -102,7 +104,7 @@ def validate_slice(cfg: ParallelConfig, net_id: int, vpn: str,
     missing = [abbr for abbr in sites if abbr not in known]
     if missing:
         raise HotplugError('未知站点: %s' % ','.join(missing))
-    network = Network(id=net_id, vpn=vpn, vlan=net_id + 3500,
+    network = Network(id=net_id, vpn=vpn, vlan=net_id + VLAN_OFFSET,
                       sites=tuple(sites))
     te_paths = [path for path in cfg.te_paths
                 if path.network == net_id]
@@ -692,7 +694,7 @@ def _evpn_routes_remove(net, network):
 # ---------------------------------------------------------------------------
 
 def _new_slice(cfg, net_id, vpn, sites):
-    network = Network(id=net_id, vpn=vpn, vlan=net_id + 3500,
+    network = Network(id=net_id, vpn=vpn, vlan=net_id + VLAN_OFFSET,
                       sites=tuple(sites))
     te_paths = [path for path in cfg.te_paths
                 if path.network == int(net_id)]

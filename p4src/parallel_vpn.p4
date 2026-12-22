@@ -21,8 +21,8 @@
 const bit<16> ETHERTYPE_VLAN = 0x8100;
 const bit<16> ETHERTYPE_IPV6 = 0x86dd;
 const bit<12> VLAN_NONE = 0;
-const bit<12> PARALLEL_VLAN_MIN = 3501;
-const bit<12> PARALLEL_VLAN_MAX = 3900;
+const bit<12> PARALLEL_VLAN_MIN = 2;
+const bit<12> PARALLEL_VLAN_MAX = 4094;
 const bit<8>  IPPROTO_SRH = 43;
 const bit<8>  IPPROTO_IPV6 = 41;
 const bit<8>  IPPROTO_ETHERNET = 143;

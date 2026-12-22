@@ -18,6 +18,10 @@ DEFAULT_CONFIG = os.path.join(PROJECT_ROOT, 'configs', 'parallel.json')
 DEFAULT_P4_JSON = os.path.join(PROJECT_ROOT, 'build', 'parallel_vpn.json')
 DEFAULT_P4_SRC = os.path.join(PROJECT_ROOT, 'p4src', 'parallel_vpn.p4')
 
+# 临时 4000 切片测试规划：VLAN 1 保留给非并行网络，切片 ID 1..4093 映射到 VLAN 2..4094。
+VLAN_OFFSET = 1
+MAX_SLICE_ID = 4093
+
 
 @dataclass(frozen=True)
 class Site:
@@ -104,14 +108,22 @@ class ParallelConfig:
 
     def endpoint_ifname(self, site: Site, host: int, endpoint: int,
                         network: Network) -> str:
-        return 'ep_%s_%d_%d_%d' % (site.abbr, int(host), int(endpoint),
+        name = 'ep_%s_%d_%d_%d' % (site.abbr, int(host), int(endpoint),
                                    network.id)
+        if len(name) > IFNAME_MAX:
+            name = 'e_%s_%d_%d_%d' % (site.abbr, int(host), int(endpoint),
+                                      network.id)
+        return name
 
     def tap_ifname(self, site: Site, host: int, endpoint: int,
                    network: Network) -> str:
         """Bridge-side end of the veth pair that carries one VM NIC."""
-        return 'tp_%s_%d_%d_%d' % (site.abbr, int(host), int(endpoint),
+        name = 'tp_%s_%d_%d_%d' % (site.abbr, int(host), int(endpoint),
                                    network.id)
+        if len(name) > IFNAME_MAX:
+            name = 't_%s_%d_%d_%d' % (site.abbr, int(host), int(endpoint),
+                                      network.id)
+        return name
 
     def bridge_name(self, site: Site, host: int) -> str:
         """Per-PM bridge; stands in for the OVS inside the physical host."""
@@ -310,20 +322,21 @@ def _load_networks(raw, site_abbrs) -> List[Network]:
     known_sites = set(site_abbrs)
     for entry in raw:
         network_id = int(entry['id'])
-        if not 1 <= network_id <= 400:
-            raise ValueError('并行网络 ID 必须在 1-400: %s' % network_id)
+        if not 1 <= network_id <= MAX_SLICE_ID:
+            raise ValueError('并行网络 ID 必须在 1-%d: %s'
+                             % (MAX_SLICE_ID, network_id))
         if network_id in seen:
             raise ValueError('并行网络 ID 重复: %s' % network_id)
         seen.add(network_id)
         vpn = str(entry.get('vpn', 'l3')).lower()
         if vpn not in ('l3', 'l2'):
             raise ValueError('网络 %s 的 vpn 必须是 l3/l2' % network_id)
-        expected_vlan = network_id + 3500
+        expected_vlan = network_id + VLAN_OFFSET
         vlan = int(entry.get('vlan', expected_vlan))
         if vlan != expected_vlan:
             raise ValueError(
-                '网络 %s 的 VLAN 必须为 %d（ID + 3500），当前为 %d'
-                % (network_id, expected_vlan, vlan))
+                '网络 %s 的 VLAN 必须为 %d（ID + %d），当前为 %d'
+                % (network_id, expected_vlan, VLAN_OFFSET, vlan))
         site_list = entry.get('sites')
         if site_list is None:
             members = tuple(site_abbrs)
@@ -425,9 +438,9 @@ def _load_te_paths(raw, sites, networks):
             via = str(item['via'])
         except KeyError as exc:
             raise ValueError('te_paths[%d] 缺少字段 %s' % (index, exc))
-        if not 1 <= network_id <= 400:
-            raise ValueError('te_paths[%d] 网络 ID 必须在 1-400: %d'
-                             % (index, network_id))
+        if not 1 <= network_id <= MAX_SLICE_ID:
+            raise ValueError('te_paths[%d] 网络 ID 必须在 1-%d: %d'
+                             % (index, MAX_SLICE_ID, network_id))
         network = by_id.get(network_id)
         if network is not None and network.vpn != 'l3':
             raise ValueError('te_paths[%d] 只支持 L3VPN 网络' % index)
@@ -469,7 +482,19 @@ def _check_ifname_length(sites, networks, hosts_per_site,
                 name = 'ep_%s_%d_%d_%d' % (site.abbr, int(hosts_per_site),
                                            endpoint, network_id)
                 if len(name) > IFNAME_MAX:
+                    name = 'e_%s_%d_%d_%d' % (site.abbr,
+                                              int(hosts_per_site),
+                                              endpoint, network_id)
+                if len(name) > IFNAME_MAX:
                     problems.append(name)
+                tap = 'tp_%s_%d_%d_%d' % (site.abbr, int(hosts_per_site),
+                                          endpoint, network_id)
+                if len(tap) > IFNAME_MAX:
+                    tap = 't_%s_%d_%d_%d' % (site.abbr,
+                                             int(hosts_per_site),
+                                             endpoint, network_id)
+                if len(tap) > IFNAME_MAX:
+                    problems.append(tap)
     if problems:
         raise ValueError('站点简称过长，接口名超过 %d 字节: %s'
                          % (IFNAME_MAX, ', '.join(sorted(set(problems))[:4])))
