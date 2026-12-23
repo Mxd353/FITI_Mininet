@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 
 from parallel.config import ParallelConfig
+from parallel.coordination import CONTROL_LOCK
 from parallel.pingmesh_agent import parse_ping_result
 from parallel.topology import cloud_name
 
@@ -373,15 +374,17 @@ class PingmeshService:
         }
 
     def _run_round(self, options):
-        with self.round_lock:
-            with self.lock:
-                next_round = self.round_count + 1
-            records = self.controller.run_round(round_id=next_round,
-                                                **options)
-            with self.lock:
-                self.records.extend(records)
-                self.round_count = next_round
-            return records
+        # 与 slice_agent / EVPN agent 共用控制锁，避免探测到半删除的切片。
+        with CONTROL_LOCK:
+            with self.round_lock:
+                with self.lock:
+                    next_round = self.round_count + 1
+                records = self.controller.run_round(round_id=next_round,
+                                                    **options)
+                with self.lock:
+                    self.records.extend(records)
+                    self.round_count = next_round
+                return records
 
     def handle(self, request):
         if not isinstance(request, dict):

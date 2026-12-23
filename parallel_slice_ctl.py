@@ -45,6 +45,18 @@ def main(argv=None):
         'del', help='热删一个切片（永久配置会同时从 config JSON 移除）')
     delete.add_argument('--id', type=int, required=True)
 
+    te_add = sub.add_parser('te-add', help='运行时新增 TE 路径')
+    te_add.add_argument('--network', type=int, required=True)
+    te_add.add_argument('--src', required=True)
+    te_add.add_argument('--dst', required=True)
+    te_add.add_argument('--via', required=True)
+    te_del = sub.add_parser('te-del', help='运行时删除 TE 路径')
+    te_del.add_argument('--network', type=int, required=True)
+    te_del.add_argument('--src', required=True)
+    te_del.add_argument('--dst', required=True)
+    te_del.add_argument('--via', default=None)
+    sub.add_parser('te-list', help='列出当前 TE 路径')
+
     sub.add_parser('list')
     sub.add_parser('status')
 
@@ -55,6 +67,12 @@ def main(argv=None):
                    'sites': sites, 'persistent': bool(args.persistent)}
     elif args.cmd == 'del':
         payload = {'cmd': 'del', 'id': args.id}
+    elif args.cmd == 'te-add':
+        payload = {'cmd': 'te-add', 'network': args.network,
+                   'src': args.src, 'dst': args.dst, 'via': args.via}
+    elif args.cmd == 'te-del':
+        payload = {'cmd': 'te-del', 'network': args.network,
+                   'src': args.src, 'dst': args.dst, 'via': args.via}
     else:
         payload = {'cmd': args.cmd}
 

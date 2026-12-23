@@ -8,7 +8,8 @@ from dataclasses import replace
 
 from parallel.config import (MAX_SLICE_ID, Network, VLAN_OFFSET,
                              load_config)
-from parallel.hotplug import (HotplugError, slice_usage, validate_slice)
+from parallel.hotplug import (HotplugError, slice_usage,
+                             validate_te_path, validate_slice)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -76,6 +77,21 @@ class HotplugValidateTest(unittest.TestCase):
         with self.assertRaises(HotplugError) as ctx:
             validate_slice(self.cfg, 25, 'l2', ['bj', 'sh'])
         self.assertIn('L3VPN', str(ctx.exception))
+
+    def test_validate_runtime_te(self):
+        path = validate_te_path(self.cfg, 1, 'bj', 'tjn', 'zhz')
+        self.assertEqual((path.network, path.src, path.dst, path.via),
+                         (1, 'bj', 'tjn', 'zhz'))
+        with self.assertRaises(HotplugError):
+            validate_te_path(self.cfg, 1, 'bj', 'sh', 'zhz')
+        with self.assertRaises(HotplugError):
+            validate_te_path(self.cfg, 1, 'xa', 'sh', 'zhz')
+        with self.assertRaises(HotplugError):
+            validate_te_path(self.cfg, 3, 'bj', 'sh', 'tjn')
+        with self.assertRaises(HotplugError):
+            validate_te_path(self.cfg, 1, 'bj', 'tjn', 'bj')
+        with self.assertRaises(HotplugError):
+            validate_te_path(self.cfg, 1, 'bj', 'tjn', 'nope')
 
     def test_usage_matches_sparse_profile(self):
         # 稀疏成员：站点只统计自己参与的切片（当前最重站点 bj 有 11 个切片）。

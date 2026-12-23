@@ -24,7 +24,7 @@ from typing import Dict, List, Optional, Tuple
 
 from parallel.bmv2 import mc_handles, switch_cli
 from parallel.config import (MAX_SLICE_ID, VLAN_OFFSET, Network,
-                             ParallelConfig, config_has_network,
+                             ParallelConfig, TePath, config_has_network,
                              config_network_ids, persist_network,
                              unpersist_network)
 from parallel.control import (_action_name, _add, _cmd, _core_next,
@@ -591,8 +591,14 @@ def _add_te_waypoint(net, cfg, network, site, names, switch_ports, macs):
     c_e = _host_intf(c, e_name(site))
     c.cmd('ip -6 neigh replace %s lladdr %s dev %s nud permanent'
           % (sid, e_c_mac, c_e.name))
-    entries = [('transit_sid', 'srv6_end',
-                ['%s/128' % sid], None)]
+    sid_hex = _ipv6_hex(sid)
+    transit_table = names['tables']['transit_sid']
+    existing = _dump_handles(switch, transit_table,
+                             lambda text: sid_hex in text)
+    entries = []
+    if not existing:
+        entries.append(('transit_sid', 'srv6_end',
+                        ['%s/128' % sid], None))
     table = names['tables']['sid_fib']
     output = switch_cli(switch.thrift_port, ['table_dump %s' % table])
     for target in cfg.network_sites(network):
@@ -601,7 +607,8 @@ def _add_te_waypoint(net, cfg, network, site, names, switch_ports, macs):
             continue
         entries.append(('sid_fib', 'forward_sid', [key],
                         [c_port, e_c_mac, c_dmac]))
-    _apply_entries(net, site, names, entries)
+    if entries:
+        _apply_entries(net, site, names, entries)
 
 
 def _delete_te_waypoint(net, cfg, network, site, remaining_networks,
@@ -610,17 +617,24 @@ def _delete_te_waypoint(net, cfg, network, site, remaining_networks,
     switch = net.get(e_name(site))
     port = switch.thrift_port
     sid = cfg.srv6_sid(network, site)
-    c = net.get(c_name(site))
-    c_e = _host_intf(c, e_name(site))
-    c.cmd('ip -6 neigh del %s dev %s 2>/dev/null || true'
-          % (sid, c_e.name))
-    sid_hex = _ipv6_hex(sid)
-    table = names['tables']['transit_sid']
-    handles = _dump_handles(switch, table,
-                            lambda text: sid_hex in text)
-    if handles:
-        switch_cli(port, ['table_delete %s %d'
-                          % (table, int(handle, 16)) for handle in handles])
+    still_same = (any(int(item.id) == int(network.id)
+                      for item in remaining_networks)
+                  and any(int(item.network) == int(network.id)
+                          and item.via == site.abbr
+                          for item in cfg.te_paths))
+    if not still_same:
+        c = net.get(c_name(site))
+        c_e = _host_intf(c, e_name(site))
+        c.cmd('ip -6 neigh del %s dev %s 2>/dev/null || true'
+              % (sid, c_e.name))
+        sid_hex = _ipv6_hex(sid)
+        table = names['tables']['transit_sid']
+        handles = _dump_handles(switch, table,
+                                lambda text: sid_hex in text)
+        if handles:
+            switch_cli(port, ['table_delete %s %d'
+                              % (table, int(handle, 16))
+                              for handle in handles])
 
     needed = _te_targets_by_waypoint(cfg, remaining_networks).get(
         site.abbr, set())
@@ -819,6 +833,174 @@ def del_slice(net, cfg: ParallelConfig, net_id, names=None,
     if persistent:
         unpersist_network(cfg.path, network.id)
     return network
+
+
+# ---------------------------------------------------------------------------
+# 运行时 TE 路径配置
+# ---------------------------------------------------------------------------
+
+def _find_network(cfg, network_id):
+    target = int(network_id)
+    for item in cfg.networks:
+        if int(item.id) == target:
+            return item
+    return None
+
+
+def validate_te_path(cfg, network_id, src, dst, via):
+    try:
+        network_id = int(network_id)
+    except (TypeError, ValueError):
+        raise HotplugError('TE 网络 ID 必须是整数: %r' % (network_id,))
+    if not 1 <= network_id <= MAX_SLICE_ID:
+        raise HotplugError('TE 网络 ID 必须在 1-%d: %d'
+                           % (MAX_SLICE_ID, network_id))
+    src, dst, via = str(src), str(dst), str(via)
+    known = {site.abbr for site in cfg.sites}
+    for role, name in (('src', src), ('dst', dst), ('via', via)):
+        if name not in known:
+            raise HotplugError('TE 路径 %s 未知站点: %s' % (role, name))
+    if via in (src, dst):
+        raise HotplugError('TE waypoint 不能是源或目的站点: %s' % via)
+    if any(int(item.network) == network_id and item.src == src
+           and item.dst == dst for item in cfg.te_paths):
+        raise HotplugError('切片 %d 的 TE 路径 %s -> %s 已存在'
+                           % (network_id, src, dst))
+    network = _find_network(cfg, network_id)
+    if network is not None:
+        if network.vpn != 'l3':
+            raise HotplugError('切片 %d 不是 L3VPN，不能配置 TE'
+                               % network_id)
+        for name in (src, dst):
+            if name not in network.sites:
+                raise HotplugError(
+                    'TE 路径站点 %s 必须是切片 %d 的成员'
+                    % (name, network_id))
+    return TePath(network=network_id, src=src, dst=dst, via=via)
+
+
+def _replace_l3_route_action(net, cfg, network, src_site, dst_site,
+                             via_site, names, switch_ports, macs):
+    """Replace one remote-site l3_fib entry (srv6_encap / srv6_encap_te)."""
+    e = e_name(src_site)
+    switch = net.get(e)
+    port = switch.thrift_port
+    e_ports = switch_ports[e]
+    c_port = e_ports[c_name(src_site)]
+    c_dmac = _host_mac(net.get(c_name(src_site)), e)
+    e_c_mac = macs[src_site.abbr]['e_c']
+    prefix = str(cfg.business_network(network, dst_site))
+    prefix_hex = _ipv6_hex(
+        cfg.business_network(network, dst_site).network_address)
+    vrf_hex = '%04x' % int(network.id)
+    table = names['tables']['l3_fib']
+
+    def match(block):
+        return (re.search(r'vrf_id:\s*EXACT\s+%s\b' % vrf_hex,
+                          block) is not None
+                and prefix_hex in block)
+
+    handles = _dump_handles(switch, table, match)
+    if handles:
+        switch_cli(port, ['table_delete %s %d' % (table, int(item, 16))
+                          for item in handles])
+    local_sid = cfg.srv6_sid(network, src_site)
+    dst_sid = cfg.srv6_sid(network, dst_site)
+    if via_site is None:
+        action = 'srv6_encap'
+        params = [local_sid, dst_sid, e_c_mac, c_dmac, c_port]
+    else:
+        action = 'srv6_encap_te'
+        params = [local_sid, dst_sid, cfg.srv6_sid(network, via_site),
+                  e_c_mac, c_dmac, c_port]
+    _apply_entries(net, src_site, names,
+                   [('l3_fib', action, [network.id, prefix], params)])
+
+
+def add_te_path(net, cfg: ParallelConfig, network_id, src, dst, via,
+                names=None, switch_ports=None, macs=None):
+    path = validate_te_path(cfg, network_id, src, dst, via)
+    network = _find_network(cfg, path.network)
+    if network is not None:
+        names = names or runtime_names(cfg.p4_json)
+        switch_ports = switch_ports or _port_maps(net, cfg)
+        macs = macs or _site_macs(net, cfg)
+        src_site = cfg.site(path.src)
+        dst_site = cfg.site(path.dst)
+        via_site = cfg.site(path.via)
+        had_via = any(int(item.network) == int(network.id)
+                      and item.via == path.via for item in cfg.te_paths)
+        try:
+            _replace_l3_route_action(net, cfg, network, src_site, dst_site,
+                                     via_site, names, switch_ports, macs)
+            if not had_via:
+                _add_te_waypoint(net, cfg, network, via_site, names,
+                                 switch_ports, macs)
+        except Exception:
+            try:
+                _replace_l3_route_action(net, cfg, network, src_site,
+                                         dst_site, None, names,
+                                         switch_ports, macs)
+                if not had_via:
+                    _delete_te_waypoint(net, cfg, network, via_site,
+                                        cfg.networks, names,
+                                        switch_ports, macs)
+            except Exception:
+                pass
+            raise
+    cfg.te_paths.append(path)
+    return path
+
+
+def del_te_path(net, cfg: ParallelConfig, network_id, src, dst, via=None):
+    try:
+        network_id = int(network_id)
+    except (TypeError, ValueError):
+        raise HotplugError('TE 网络 ID 必须是整数: %r' % (network_id,))
+    src, dst = str(src), str(dst)
+    matches = [item for item in cfg.te_paths
+               if int(item.network) == network_id
+               and item.src == src and item.dst == dst
+               and (via is None or str(via) == item.via)]
+    if not matches:
+        raise HotplugError('TE 路径不存在: network=%d %s -> %s'
+                           % (network_id, src, dst))
+    if len(matches) > 1 and via is None:
+        raise HotplugError('存在多条匹配的 TE 路径，请指定 via')
+    path = matches[0]
+    network = _find_network(cfg, path.network)
+    if network is not None:
+        names = runtime_names(cfg.p4_json)
+        switch_ports = _port_maps(net, cfg)
+        macs = _site_macs(net, cfg)
+        src_site = cfg.site(path.src)
+        dst_site = cfg.site(path.dst)
+        via_site = cfg.site(path.via)
+        try:
+            _replace_l3_route_action(net, cfg, network, src_site, dst_site,
+                                     None, names, switch_ports, macs)
+            cfg.te_paths.remove(path)
+            _delete_te_waypoint(net, cfg, network, via_site, cfg.networks,
+                                names, switch_ports, macs)
+        except Exception:
+            if path not in cfg.te_paths:
+                cfg.te_paths.append(path)
+            try:
+                _replace_l3_route_action(net, cfg, network, src_site,
+                                         dst_site, via_site, names,
+                                         switch_ports, macs)
+            except Exception:
+                pass
+            raise
+    else:
+        cfg.te_paths.remove(path)
+    return path
+
+
+def list_te_paths(cfg: ParallelConfig) -> List[dict]:
+    return [{'network': int(item.network), 'src': item.src,
+             'dst': item.dst, 'via': item.via}
+            for item in cfg.te_paths]
 
 
 def list_slices(cfg: ParallelConfig) -> List[dict]:

@@ -5,7 +5,7 @@ PARALLEL_P4INFO   = build/parallel_vpn.p4info.txt
 .PHONY: all clean parallel-p4 parallel-dump parallel-evpn-dump \
         parallel-dump-min parallel-evpn-dump-min test test-config test-evpn \
         test-ovs test-control test-cleanup test-verify test-path-map \
-        test-hotplug test-pingmesh \
+        test-hotplug test-pingmesh test-state \
         verify-dry verify-min verify-full verify-isolation verify-faults \
         render-config path-map path-map-golden \
         parallel-run parallel-run-no-cli parallel-run-min \
@@ -40,7 +40,7 @@ parallel-evpn-dump-min:
 	python3 parallel_evpn.py --config configs/parallel-min.json --dump --validate
 
 test: test-config test-evpn test-ovs test-control test-cleanup test-verify \
-      test-path-map test-hotplug test-pingmesh
+      test-path-map test-hotplug test-pingmesh test-state
 
 test-config:
 	python3 -m unittest tests.test_config
@@ -68,6 +68,9 @@ test-hotplug:
 
 test-pingmesh:
 	python3 -m unittest tests.test_pingmesh
+
+test-state:
+	python3 -m unittest tests.test_state
 
 # Pingmesh：在 14 站点 20 切片上跑一轮主动探测
 pingmesh-min: parallel-p4

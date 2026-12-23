@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import signal
 import sys
 import time
 
@@ -19,6 +20,7 @@ from mininet.cli import CLI
 from mininet.log import setLogLevel
 
 from fiti.log import ensure_log_dir
+from fiti.paths import PROJECT_ROOT
 from parallel.config import DEFAULT_CONFIG, dump_config, load_config
 from parallel.topology import ParallelTopology
 
@@ -66,6 +68,12 @@ def main(argv=None):
                         help='Pingmesh 控制服务的 Unix socket')
     parser.add_argument('--no-pingmesh-service', action='store_true',
                         help='不启动 Pingmesh 控制服务')
+    parser.add_argument('--state-file',
+                        default=os.path.join(PROJECT_ROOT, 'runs',
+                                             'parallel_state.json'),
+                        help='运行时切片/TE 状态恢复文件')
+    parser.add_argument('--no-state', action='store_true',
+                        help='不读取也不写入运行时状态文件')
     parser.add_argument('--p4-json', default=None,
                         help='P4 编译产物路径')
     parser.add_argument('--thrift-base', type=int, default=None,
@@ -89,6 +97,19 @@ def main(argv=None):
     from parallel.runtime import build_parallel_net
 
     log_dir = ensure_log_dir(args.log_dir)
+    state_path = None if args.no_state else os.path.abspath(args.state_file)
+
+    def _handle_signal(signum, frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, _handle_signal)
+    signal.signal(signal.SIGINT, _handle_signal)
+
+    if not args.no_install and state_path:
+        from parallel.state import restore_te_paths
+        restored_te = restore_te_paths(cfg, state_path)
+        if restored_te:
+            print('*** 状态恢复: %d 条运行时 TE 路径' % restored_te)
     net = None
     evpn_agent = None
     slice_agent = None
@@ -102,13 +123,22 @@ def main(argv=None):
             install_rules=not args.no_install)
         print('*** 并行网络已启动')
         print('*** 交换机: %s' % ' '.join(sorted(sw.name for sw in net.switches)))
+        if not args.no_install and state_path:
+            from parallel.state import restore_ephemeral_slices
+            restored, errors = restore_ephemeral_slices(net, cfg, state_path)
+            if restored:
+                print('*** 状态恢复: %d 个临时切片 %s'
+                      % (len(restored), restored))
+            for item in errors:
+                print('*** 状态恢复失败: %s' % item)
         if not args.no_install and not args.no_evpn_agent:
             from parallel.evpn_agent import start_evpn_agent
             evpn_agent = start_evpn_agent(net, cfg, args.evpn_socket)
             print('*** EVPN agent: %s' % evpn_agent.socket_path)
         if not args.no_install and not args.no_slice_agent:
             from parallel.slice_agent import start_slice_agent
-            slice_agent = start_slice_agent(net, cfg, args.slice_socket)
+            slice_agent = start_slice_agent(
+                net, cfg, args.slice_socket, state_path=state_path)
             print('*** slice agent: %s' % slice_agent.socket_path)
         if not args.no_install and not args.no_pingmesh_service:
             from parallel.pingmesh import start_pingmesh_service

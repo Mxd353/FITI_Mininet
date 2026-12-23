@@ -30,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from parallel.bmv2 import switch_cli
 from parallel.config import DEFAULT_CONFIG, ParallelConfig, load_config
+from parallel.coordination import CONTROL_LOCK
 from parallel.control import (_action_name, _core_next, _host_intf,
                               _host_mac, _port_maps, _site_macs)
 from parallel.evpn import (EvpnIpPrefixRoute, EvpnMacIpRoute, RouteTable,
@@ -73,7 +74,7 @@ class ParallelEvpnAgent:
         if self.table is None:
             self.table = build_evpn_routes(cfg, net)
             net.evpn_routes = self.table
-        self.lock = threading.RLock()
+        self.lock = CONTROL_LOCK
 
     # ------------------------------------------------------------------
     # bmv2 command helpers

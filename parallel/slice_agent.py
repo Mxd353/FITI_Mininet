@@ -9,6 +9,10 @@
     {"cmd": "del",  "id": 21}
     {"cmd": "list"}
     {"cmd": "status"}
+    {"cmd": "te-list"}
+    {"cmd": "te-add", "network": 1, "src": "bj", "dst": "sh",
+     "via": "zhz"}
+    {"cmd": "te-del", "network": 1, "src": "bj", "dst": "sh"}
 
 真正的增删逻辑在 :mod:`parallel.hotplug`；本模块只做 socket 包装与串行化。
 """
@@ -24,8 +28,11 @@ import threading
 from parallel.config import (DEFAULT_CONFIG, ParallelConfig,
                              config_has_network, config_network_ids,
                              load_config)
-from parallel.hotplug import (HotplugError, add_slice, del_slice, list_slices,
-                              slice_usage)
+from parallel.coordination import CONTROL_LOCK
+from parallel.hotplug import (HotplugError, add_slice, add_te_path,
+                              del_slice, del_te_path, list_slices,
+                              list_te_paths, slice_usage)
+from parallel.state import save_state
 
 DEFAULT_SLICE_SOCKET = '/tmp/parallel_slice.sock'
 
@@ -37,10 +44,20 @@ class SliceAgentError(RuntimeError):
 class ParallelSliceAgent:
     """Apply runtime slice add/del requests to the running Mininet net."""
 
-    def __init__(self, net, cfg: ParallelConfig):
+    def __init__(self, net, cfg: ParallelConfig, state_path=None):
         self.net = net
         self.cfg = cfg
-        self.lock = threading.RLock()
+        self.lock = CONTROL_LOCK
+        self.state_path = os.path.abspath(state_path) if state_path else None
+
+    def _save_state(self):
+        if not self.state_path:
+            return None
+        try:
+            save_state(self.state_path, self.cfg)
+            return None
+        except Exception as exc:  # noqa: BLE001
+            return str(exc)
 
     def add(self, payload):
         if not isinstance(payload, dict):
@@ -53,10 +70,14 @@ class ParallelSliceAgent:
                                 payload.get('vpn', 'l3'),
                                 payload.get('sites') or [],
                                 persistent=persistent)
-            return {'slice': {'id': network.id, 'vpn': network.vpn,
-                              'vlan': network.vlan,
-                              'sites': list(network.sites),
-                              'persistent': persistent}}
+            result = {'slice': {'id': network.id, 'vpn': network.vpn,
+                                'vlan': network.vlan,
+                                'sites': list(network.sites),
+                                'persistent': persistent}}
+            warning = self._save_state()
+            if warning:
+                result['state_warning'] = warning
+            return result
 
     def delete(self, payload):
         if not isinstance(payload, dict):
@@ -64,8 +85,12 @@ class ParallelSliceAgent:
         with self.lock:
             persistent = config_has_network(self.cfg.path, payload.get('id'))
             network = del_slice(self.net, self.cfg, payload.get('id'))
-            return {'slice': {'id': network.id, 'vpn': network.vpn,
-                              'persistent': persistent}}
+            result = {'slice': {'id': network.id, 'vpn': network.vpn,
+                                'persistent': persistent}}
+            warning = self._save_state()
+            if warning:
+                result['state_warning'] = warning
+            return result
 
     def list(self):
         with self.lock:
@@ -79,7 +104,36 @@ class ParallelSliceAgent:
             return {'slices': len(self.cfg.networks),
                     'persistent_slices': persistent,
                     'ephemeral_slices': len(self.cfg.networks) - persistent,
+                    'te_paths': len(self.cfg.te_paths),
                     'usage': slice_usage(self.cfg)}
+
+    def te_add(self, payload):
+        if not isinstance(payload, dict):
+            raise SliceAgentError('te-add 请求必须是对象')
+        with self.lock:
+            path = add_te_path(self.net, self.cfg,
+                               payload.get('network'), payload.get('src'),
+                               payload.get('dst'), payload.get('via'))
+            result = {'te_path': {'network': path.network, 'src': path.src,
+                                  'dst': path.dst, 'via': path.via}}
+            warning = self._save_state()
+            if warning:
+                result['state_warning'] = warning
+            return result
+
+    def te_delete(self, payload):
+        if not isinstance(payload, dict):
+            raise SliceAgentError('te-del 请求必须是对象')
+        with self.lock:
+            path = del_te_path(self.net, self.cfg,
+                               payload.get('network'), payload.get('src'),
+                               payload.get('dst'), payload.get('via'))
+            result = {'te_path': {'network': path.network, 'src': path.src,
+                                  'dst': path.dst, 'via': path.via}}
+            warning = self._save_state()
+            if warning:
+                result['state_warning'] = warning
+            return result
 
     def handle(self, request):
         if not isinstance(request, dict):
@@ -93,6 +147,13 @@ class ParallelSliceAgent:
             return self.list()
         if cmd == 'status':
             return self.status()
+        if cmd == 'te-list':
+            with self.lock:
+                return {'te_paths': list_te_paths(self.cfg)}
+        if cmd == 'te-add':
+            return self.te_add(request)
+        if cmd == 'te-del':
+            return self.te_delete(request)
         raise SliceAgentError('未知命令: %s' % cmd)
 
 
@@ -117,8 +178,9 @@ class _SliceHandler(socketserver.StreamRequestHandler):
                          .encode('utf-8'))
 
 
-def start_slice_agent(net, cfg, socket_path=DEFAULT_SLICE_SOCKET):
-    agent = ParallelSliceAgent(net, cfg)
+def start_slice_agent(net, cfg, socket_path=DEFAULT_SLICE_SOCKET,
+                      state_path=None):
+    agent = ParallelSliceAgent(net, cfg, state_path=state_path)
     path = os.path.abspath(socket_path)
     if os.path.exists(path):
         os.unlink(path)
@@ -136,6 +198,7 @@ def start_slice_agent(net, cfg, socket_path=DEFAULT_SLICE_SOCKET):
 def stop_slice_agent(agent):
     if agent is None:
         return
+    agent._save_state()
     server = getattr(agent, 'server', None)
     if server is not None:
         server.shutdown()
