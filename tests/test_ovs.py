@@ -119,8 +119,7 @@ class OvsConfigTest(unittest.TestCase):
         intf = switch.intf_to(e_name(self.cfg.site('bj')))
         set_trunk(switch, intf, NON_PARALLEL_VLANS)
         vlans = trunk_vlans(switch, intf)
-        self.assertIn(3500, vlans)
-        self.assertIn(3901, vlans)
+        self.assertEqual(vlans, {1})
         self.assertNotIn(PARALLEL_VLAN_MIN, vlans)
 
     def test_configure_policies(self):
@@ -141,9 +140,8 @@ class OvsConfigTest(unittest.TestCase):
                     ALL_VLANS)
 
             vlans = trunk_vlans(s2, uplink)
+            self.assertEqual(vlans, {1})
             self.assertNotIn(PARALLEL_VLAN_MIN, vlans)
-            self.assertIn(3500, vlans)
-            self.assertIn(3901, vlans)
 
 
 if __name__ == '__main__':

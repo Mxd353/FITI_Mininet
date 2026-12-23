@@ -56,7 +56,7 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: l2_tunnel
-        keys: [3503, "02:00:02:00:03:aa"]
+        keys: [4, "02:00:02:00:03:aa"]
         present: true
       - type: evpn_withdraw
         route:
@@ -72,5 +72,5 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: l2_tunnel
-        keys: [3503, "02:00:02:00:03:aa"]
+        keys: [4, "02:00:02:00:03:aa"]
         present: false

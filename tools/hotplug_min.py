@@ -24,7 +24,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from parallel.bmv2 import switch_cli
-from parallel.config import Network, load_config
+from parallel.config import Network, VLAN_OFFSET, load_config
 from parallel.control import _port_maps, _site_macs
 from parallel.hotplug import (HotplugError, add_slice, del_slice,
                               slice_usage, validate_slice)
@@ -53,7 +53,7 @@ def _slice_presence(net, cfg, names, network):
     return {
         'prefix': dump.count(prefix_hex),
         'vrf': len(re.findall(r'vrf_id:\s*EXACT\s+%04x\b' % network.id, dump)),
-        'vlan': len(re.findall(r'EXACT\s+0?%s\b' % vlan_hex, dump)),
+        'vlan': len(re.findall(r'EXACT\s+0*%s\b' % vlan_hex, dump)),
     }
 
 
@@ -95,7 +95,7 @@ def main(argv=None):
     from dataclasses import replace
     all_sites = tuple(site.abbr for site in cfg.sites)
     fake = replace(cfg, networks=[
-        Network(id=i, vpn='l2', vlan=i + 3500, sites=all_sites)
+        Network(id=i, vpn='l2', vlan=i + VLAN_OFFSET, sites=all_sites)
         for i in range(1, 316)])
     result['validation']['l2_capacity_316'] = _expect_error(
         lambda: validate_slice(fake, 316, 'l2', list(all_sites)))
@@ -157,7 +157,7 @@ def main(argv=None):
         result['l2_entries_after_add'] = _slice_presence(
             net, cfg, names, n22)
         groups_after_add = _mc_groups(net, cfg.site('bj').abbr)
-        result['l2_bum_group_added'] = (22 + 3500) * 2 in groups_after_add
+        result['l2_bum_group_added'] = (22 + VLAN_OFFSET) * 2 in groups_after_add
 
         t0 = time.time()
         del_slice(net, cfg, 22, names, switch_ports, macs)
@@ -166,7 +166,7 @@ def main(argv=None):
         result['l2_entries_after_del'] = _slice_presence(
             net, cfg, names, n22)
         groups_after_del = _mc_groups(net, cfg.site('bj').abbr)
-        result['l2_bum_group_removed'] = (22 + 3500) * 2 not in groups_after_del
+        result['l2_bum_group_removed'] = (22 + VLAN_OFFSET) * 2 not in groups_after_del
         result['mc_groups_stable'] = groups_before == groups_after_del
 
         # ---- 5) 回滚：注入中途失败 -----------------------------------
@@ -188,7 +188,7 @@ def main(argv=None):
             hotplug_mod._add_bum = original_bum
         result['rollback_slice_listed'] = any(
             item.id == 23 for item in cfg.networks)
-        n23 = Network(id=23, vpn='l2', vlan=23 + 3500, sites=('bj', 'sh'))
+        n23 = Network(id=23, vpn='l2', vlan=23 + VLAN_OFFSET, sites=('bj', 'sh'))
         result['rollback_entries_left'] = _slice_presence(
             net, cfg, names, n23)
         result['rollback_addrs_left'] = bj.cmd(

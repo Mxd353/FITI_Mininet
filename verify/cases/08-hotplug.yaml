@@ -23,7 +23,7 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: vlan_map
-        keys: [3521]
+        keys: [22]
         present: true
       - type: slice_del
         id: 21
@@ -37,7 +37,7 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: vlan_map
-        keys: [3521]
+        keys: [22]
         present: false
 
   - name: hotplug-l2-add-del
@@ -59,7 +59,7 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: vlan_map
-        keys: [3522]
+        keys: [23]
         present: true
       - type: slice_del
         id: 22
@@ -73,7 +73,7 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: vlan_map
-        keys: [3522]
+        keys: [23]
         present: false
 
   - name: hotplug-sparse-transit-pku-ych
@@ -96,7 +96,7 @@ cases:
       - type: p4_entry
         switch: E_bj
         table: vlan_map
-        keys: [3523]
+        keys: [24]
         present: false
       # underlay /48 全局可达，即使 bj 不参与该切片
       - type: linux_route
@@ -110,7 +110,7 @@ cases:
       - type: p4_entry
         switch: E_pku
         table: vlan_map
-        keys: [3523]
+        keys: [24]
         present: false
 
   - name: hotplug-te-nonmember-pku
@@ -132,7 +132,7 @@ cases:
       - type: p4_entry
         switch: E_pku
         table: vlan_map
-        keys: [3525]
+        keys: [26]
         present: false
       - type: p4_entry
         switch: E_pku

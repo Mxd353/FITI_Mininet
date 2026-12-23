@@ -18,7 +18,7 @@ DEFAULT_CONFIG = os.path.join(PROJECT_ROOT, 'configs', 'parallel.json')
 DEFAULT_P4_JSON = os.path.join(PROJECT_ROOT, 'build', 'parallel_vpn.json')
 DEFAULT_P4_SRC = os.path.join(PROJECT_ROOT, 'p4src', 'parallel_vpn.p4')
 
-# 临时 4000 切片测试规划：VLAN 1 保留给非并行网络，切片 ID 1..4093 映射到 VLAN 2..4094。
+# VLAN 规划：VLAN 1 保留给非并行网络，切片 ID 1..4093 映射到 VLAN 2..4094。
 VLAN_OFFSET = 1
 MAX_SLICE_ID = 4093
 

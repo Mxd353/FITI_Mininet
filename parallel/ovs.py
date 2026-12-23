@@ -28,7 +28,7 @@ MAX_WORKERS = max(1, int(os.environ.get('PARALLEL_OVS_WORKERS', '16')))
 #: All usable 802.1Q VLANs on a trunk.
 ALL_VLANS = '1-4094'
 
-#: 需求文档：S2 上行拒绝并行网络 VLAN 3501-3900。
+#: S2 上行拒绝并行网络 VLAN 2-4094（VLAN 1 保留给非并行网络）。
 NON_PARALLEL_VLANS = '1'
 
 PARALLEL_VLAN_MIN = 2

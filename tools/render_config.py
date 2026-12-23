@@ -135,7 +135,7 @@ def render_ovs(cfg):
         for host_id in cfg.host_ids():
             lines.append('S1_%s  cl_%s_%d口  trunks=1-4094'
                          % (site.abbr, site.abbr, host_id))
-        lines.append('S2_%s  A口        trunks=1-3500,3901-4094' % site.abbr)
+        lines.append('S2_%s  A口        trunks=1' % site.abbr)
         for host_id in cfg.host_ids():
             lines.append('S2_%s  cl_%s_%d口  trunks=1-4094'
                          % (site.abbr, site.abbr, host_id))

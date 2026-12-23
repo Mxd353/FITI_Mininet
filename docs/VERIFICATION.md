@@ -136,9 +136,9 @@ L2 表必须显式加默认路由。否则 `from` 表查不到目的时会继续
 
 | 需求 | 用例 | 证据 |
 | --- | --- | --- |
-| VLAN 3501-3900 | `vlan-policy-*` | OVS trunks |
-| S1 上行放行 | `vlan-policy-*` | `contains: 3501..3504` |
-| S2 上行拒绝 | `vlan-policy-*` | `not_contains: 3501..3504` |
+| VLAN 2-4094（VLAN = 切片 ID + 1，VLAN 1 保留） | `vlan-policy-*` | OVS trunks |
+| S1 上行放行 | `vlan-policy-*` | `contains: 2..5` |
+| S2 上行拒绝 | `vlan-policy-*` | `contains: 1`、`not_contains: 2..5` |
 | L3VPN 同网络互通 | `l3vpn-*` | ping |
 | L3VPN 跨网络隔离 | `iso-*` | ping 100% loss |
 | L2VPN 同广播域 | `l2vpn-*` | ping |

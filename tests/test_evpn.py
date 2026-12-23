@@ -6,7 +6,7 @@ import unittest
 
 import ipaddress
 
-from parallel.config import Network, load_config
+from parallel.config import Network, VLAN_OFFSET, load_config
 from parallel.evpn import (RouteTable, build_evpn_routes,
                            validate_evpn_routes)
 
@@ -42,7 +42,7 @@ class EvpnRouteModelTest(unittest.TestCase):
         for network_id in (1, 255, 256, 257, 400):
             for vpn in ('l3', 'l2'):
                 network = Network(id=network_id, vpn=vpn,
-                                  vlan=network_id + 3500, sites=('bj',))
+                                  vlan=network_id + VLAN_OFFSET, sites=('bj',))
                 sid = (self.cfg.srv6_sid(network, site) if vpn == 'l3'
                        else self.cfg.l2_sid(network, site))
                 self.assertNotIn(sid, sids)

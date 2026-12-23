@@ -275,7 +275,7 @@ def _delete_slice_entries(net, cfg, site, names, network):
     sid_tail = '%04x/128' % network.id
 
     def vlan_match(text):
-        return bool(re.search(r'EXACT\s+0?%s\b' % vlan_hex, text))
+        return bool(re.search(r'EXACT\s+0*%s\b' % vlan_hex, text))
 
     sid_match = lambda text: sid_tail in text
     if network.vpn == 'l3':

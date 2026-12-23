@@ -61,7 +61,7 @@ make parallel-run-min
 ```text
 14 个站点：北京、上海、西安、南京、武汉、成都、北大、
           天津、合肥、重庆、济南、郑州、南昌、银川
-20 个切片（10 个 L3VPN + 10 个 L2VPN），VLAN 3501-3520
+20 个切片（10 个 L3VPN + 10 个 L2VPN），VLAN 2-21（VLAN = 切片 ID + 1）
 14 台 BMv2（每站点 E）
 28 台 OVS（每站点 S1/S2）
 58 个 Linux netns（58 主机 + 42 交换机 = 100 个节点）
@@ -170,7 +170,7 @@ cl_bj_1（PM-A，带业务上联）                cl_bj_2（PM-B，只有主机
 │   ├── tp_bj_1_1_1 -> ep_bj_1_1_1  ::10    │   └── vx_bj_2_1  (VNI 1)
 │   ├── tp_bj_1_2_1 -> ep_bj_1_2_1  ::11    │
 │   ├── vx_bj_1_1  (VNI 1)                  │
-│   └── eth0        (trunk，VLAN 3501-3504)  │
+│   └── eth0        (trunk，VLAN 2-5)  │
 └── ...
 ```
 
@@ -214,8 +214,8 @@ underlay：fd00:0:{站点}:9::1（PM-A）/ ::2（PM-B）
 
 ## 接入交换机（OVS）
 
-- `S1` 上行放行并行 VLAN 3501-3900；
-- `S2` 上行拒绝并行 VLAN 3501-3900，其余 VLAN 正常；
+- `S1` 上行放行并行 VLAN 2-4094；
+- `S2` 上行拒绝并行 VLAN 2-4094，仅保留 VLAN 1；
 - VLAN 转发、MAC 学习、广播泛洪由 OVS 完成；
 - 接入交换机不再下发静态 `l2_fib`，也不再创建 multicast group；
 - 只有 `E` 运行 P4 并占用 Thrift 端口。
@@ -235,10 +235,10 @@ sudo ovs-appctl fdb/show S1_bj
 `configs/parallel.json` 包含 41 站点和 4 个并行网络：
 
 ```text
-网络 1：L3VPN VLAN 3501
-网络 2：L3VPN VLAN 3502
-网络 3：L2VPN VLAN 3503
-网络 4：L2VPN VLAN 3504
+网络 1：L3VPN VLAN 2
+网络 2：L3VPN VLAN 3
+网络 3：L2VPN VLAN 4
+网络 4：L2VPN VLAN 5
 ```
 
 地址规划：
@@ -476,7 +476,7 @@ python3 parallel_pingmesh_ctl.py results --limit 20
 
 ### L3VPN（14 站点最小验证）
 
-按源地址绑定（`-I <源地址>`），不要用 `v3501` 这类网卡名：
+按源地址绑定（`-I <源地址>`），不要用 `v2` 这类网卡名：
 VLAN 子接口上没有地址，按网卡绑会直接 bind 失败。
 
 ```text
@@ -674,6 +674,8 @@ configs/
 ├── parallel-min.json       14 站点 × 20 切片稀疏验证配置
 ├── parallel-full.json      41 站点全成员压力配置（4 切片）
 ├── parallel-min-full.json  14 站点 × 20 切片全成员压力配置
+├── parallel-4000-temp.json 41 站点 × 4000 切片（2 主机 × 2 端点，测试用）
+├── parallel-4000-lite-temp.json 41 站点 × 4000 切片（均衡、1 主机 × 1 端点）
 └── expected/
     └── huawei-min.txt      真实设备配置基线（golden）
 
@@ -836,7 +838,7 @@ sudo ovs-appctl fdb/show S1_bj
 
 ### 并行 VLAN 从 S2 泄漏
 
-确认 S2 上行的 trunk 列表里没有 3501-3900：
+确认 S2 上行的 trunk 列表里只有 VLAN 1，没有并行 VLAN 2-4094：
 
 ```bash
 sudo ovs-vsctl get port S2_bj-eth1 trunks
