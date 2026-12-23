@@ -639,14 +639,14 @@ def _configure_routers(net, cfg, macs):
             cloud = net.get(cloud_name(site, host_id))
             l3_interfaces = []
             for network in cfg.networks_for_site(site):
+                cloud.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d '
+                          'priority %d'
+                          % (network.id,
+                             cfg.endpoint_table(network, host_id, 1),
+                             20000 + network.id))
                 if network.vpn == 'l3':
                     gateway = cfg.cloud_gateway(network, site)
                     e_mac = macs[site.abbr]['e_s1']
-                    cloud.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d '
-                              'priority %d'
-                              % (network.id,
-                                 cfg.endpoint_table(network, host_id, 1),
-                                 20000 + network.id))
                 for endpoint in cfg.endpoint_ids():
                     ifname = cfg.endpoint_ifname(site, host_id, endpoint,
                                                  network)

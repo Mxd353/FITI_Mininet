@@ -496,11 +496,11 @@ def _add_slice_routes(net, cfg, network, site, macs):
     for host_id in cfg.host_ids():
         cloud = net.get(cloud_name(site, host_id))
         e_mac = macs[site.abbr]['e_s1']
+        cloud.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d priority %d'
+                  % (network.id, cfg.endpoint_table(network, host_id, 1),
+                     20000 + network.id))
         if network.vpn == 'l3':
             gateway = cfg.cloud_gateway(network, site)
-            cloud.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d priority %d'
-                      % (network.id, cfg.endpoint_table(network, host_id, 1),
-                         20000 + network.id))
             for endpoint in cfg.endpoint_ids():
                 ifname = cfg.endpoint_ifname(site, host_id, endpoint, network)
                 host_addr = cfg.cloud_address(network, site, host_id, endpoint)
