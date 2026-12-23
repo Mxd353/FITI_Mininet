@@ -64,7 +64,7 @@ make parallel-run-min
 20 个切片（10 个 L3VPN + 10 个 L2VPN），VLAN 2-21（VLAN = 切片 ID + 1）
 14 台 BMv2（每站点 E）
 28 台 OVS（每站点 S1/S2）
-58 个 Linux netns（58 主机 + 42 交换机 = 100 个节点）
+114 个 Linux netns（58 个基础节点 + 56 个独立 VM netns；42 台交换机）
 ```
 
 这 14 个站点在 FITI 实际拓扑中组成两个环：
@@ -98,7 +98,7 @@ make parallel-run
 41 个站点
 41 台 BMv2（每站点 E）
 82 台 OVS（每站点 S1/S2）
-166 个 Linux netns（每站点 2 台云主机）
+330 个 Linux netns（166 个基础 netns + 164 个独立 VM netns）
 82 个宿主机 bridge；tap veth / VXLAN 数量取决于切片成员数（稀疏 4 切片共
 25 个成员站点 × 2 主机 × 2 端点 = 100 个 tap veth，50 个 VXLAN 设备）
 ```
@@ -258,12 +258,18 @@ sudo ovs-appctl fdb/show S1_bj
 "hosts_per_site": 2,
 "endpoints_per_host": 2,
 "endpoint_mtu": 1400,
+"vm_netns": true,
 "te_paths": [
     {"network": 1, "src": "bj", "dst": "sh", "via": "zhz"},
     {"network": 2, "src": "bj", "dst": "sh", "via": "chq"},
     {"network": 25, "src": "bj", "dst": "sh", "via": "pku"}
 ]
 ```
+
+`vm_netns` 默认 `true`：每台云主机/PM 仍是 `cl_<site>_<host>` netns（承载
+bridge/VXLAN/上联），每个 VM 槽位有独立 netns `vm_<site>_<host>_<endpoint>`，
+持有该 VM 在所有切片上的端点接口、地址、策略路由和规则；Pingmesh agent 也运行
+在 VM netns 内。设为 `false` 可回到“端点 veth 直接放在云主机 netns 内”的旧模式。
 
 `te_paths` 是 SRv6 TE 路径：入口站点用两段 SRH（目的 SID + waypoint SID），
 waypoint 站点的 E 做 `End`（`segmentsLeft--`、改写 DA）后再转发出去。
