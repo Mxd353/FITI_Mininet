@@ -392,7 +392,12 @@ def _add_cloud_endpoints(net, cfg, network, site):
             ep = cfg.endpoint_ifname(site, host_id, endpoint, network)
             tap = cfg.tap_ifname(site, host_id, endpoint, network)
             mac = cfg.cloud_mac(network, site, host_id, endpoint)
+            vm = (net.get(cfg.vm_name(site, host_id, endpoint))
+                  if cfg.vm_netns else None)
+            if vm is not None:
+                vm.cmd('ip link del %s 2>/dev/null || true' % ep)
             cloud.cmd('ip link del %s 2>/dev/null || true' % ep)
+            cloud.cmd('ip link del %s 2>/dev/null || true' % tap)
             _run_ip(cloud, 'ip link add %s type veth peer name %s'
                     % (ep, tap), '创建端点 veth')
             _run_ip(cloud, 'ip link set dev %s master %s' % (tap, bridge),
@@ -402,10 +407,19 @@ def _add_cloud_endpoints(net, cfg, network, site):
             cloud.cmd('bridge vlan del dev %s vid 1 2>/dev/null || true' % tap)
             cloud.cmd('sysctl -qw net.ipv6.conf.%s.disable_ipv6=1' % tap)
             _run_ip(cloud, 'ip link set dev %s up' % tap, '启用 tap')
-            _run_ip(cloud, 'ip link set dev %s address %s mtu %d'
-                    % (ep, mac, cfg.endpoint_mtu), '配置端点 MAC/MTU')
-            _run_ip(cloud, 'ip link set dev %s up' % ep, '启用端点')
-            _set_addr(cloud, ep,
+            if vm is not None:
+                _run_ip(cloud, 'ip link set dev %s netns %d'
+                        % (ep, int(vm.pid)), '端点移入 VM netns')
+                _run_ip(vm, 'ip link set dev %s address %s mtu %d'
+                        % (ep, mac, cfg.endpoint_mtu), '配置端点 MAC/MTU')
+                _run_ip(vm, 'ip link set dev %s up' % ep, '启用端点')
+                node = vm
+            else:
+                _run_ip(cloud, 'ip link set dev %s address %s mtu %d'
+                        % (ep, mac, cfg.endpoint_mtu), '配置端点 MAC/MTU')
+                _run_ip(cloud, 'ip link set dev %s up' % ep, '启用端点')
+                node = cloud
+            _set_addr(node, ep,
                       cfg.cloud_address(network, site, host_id, endpoint)
                       + '/64', noprefixroute=True)
             _run_ip(cloud, 'bridge fdb replace %s dev %s master static'
@@ -450,15 +464,31 @@ def _add_cloud_endpoints(net, cfg, network, site):
 def _del_cloud_endpoints(net, cfg, network, site):
     for host_id in cfg.host_ids():
         cloud = net.get(cloud_name(site, host_id))
-        cloud.cmd('ip -6 rule del priority %d 2>/dev/null || true'
-                  % (20000 + network.id))
-        for endpoint in cfg.endpoint_ids():
+        if cfg.vm_netns:
+            for endpoint in cfg.endpoint_ids():
+                vm = net.get(cfg.vm_name(site, host_id, endpoint))
+                vm.cmd('ip -6 rule del priority %d 2>/dev/null || true'
+                       % (20000 + network.id))
+                vm.cmd('ip -6 rule del priority %d 2>/dev/null || true'
+                       % cfg.endpoint_rule_priority(network, host_id,
+                                                    endpoint))
+                vm.cmd('ip link del %s 2>/dev/null || true'
+                       % cfg.endpoint_ifname(site, host_id, endpoint,
+                                             network))
+                cloud.cmd('ip link del %s 2>/dev/null || true'
+                          % cfg.tap_ifname(site, host_id, endpoint,
+                                           network))
+        else:
             cloud.cmd('ip -6 rule del priority %d 2>/dev/null || true'
-                      % cfg.endpoint_rule_priority(network, host_id,
-                                                   endpoint))
-        for endpoint in cfg.endpoint_ids():
-            cloud.cmd('ip link del %s 2>/dev/null || true'
-                      % cfg.endpoint_ifname(site, host_id, endpoint, network))
+                      % (20000 + network.id))
+            for endpoint in cfg.endpoint_ids():
+                cloud.cmd('ip -6 rule del priority %d 2>/dev/null || true'
+                          % cfg.endpoint_rule_priority(network, host_id,
+                                                       endpoint))
+            for endpoint in cfg.endpoint_ids():
+                cloud.cmd('ip link del %s 2>/dev/null || true'
+                          % cfg.endpoint_ifname(site, host_id, endpoint,
+                                                network))
         cloud.cmd('ip link del %s 2>/dev/null || true'
                   % cfg.vxlan_ifname(site, host_id, network))
         if host_id == 1:
@@ -496,45 +526,89 @@ def _add_slice_routes(net, cfg, network, site, macs):
     for host_id in cfg.host_ids():
         cloud = net.get(cloud_name(site, host_id))
         e_mac = macs[site.abbr]['e_s1']
-        cloud.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d priority %d'
-                  % (network.id, cfg.endpoint_table(network, host_id, 1),
-                     20000 + network.id))
-        if network.vpn == 'l3':
-            gateway = cfg.cloud_gateway(network, site)
+        if cfg.vm_netns:
             for endpoint in cfg.endpoint_ids():
+                node = net.get(cfg.vm_name(site, host_id, endpoint))
                 ifname = cfg.endpoint_ifname(site, host_id, endpoint, network)
                 host_addr = cfg.cloud_address(network, site, host_id, endpoint)
                 table_id = cfg.endpoint_table(network, host_id, endpoint)
                 priority = cfg.endpoint_rule_priority(network, host_id,
                                                       endpoint)
-                cloud.cmd('ip -6 neigh replace %s lladdr %s dev %s nud '
-                          'permanent' % (gateway, e_mac, ifname))
-                cloud.cmd('ip -6 route replace %s dev %s table %d'
-                          % (cfg.business_network(network, site), ifname,
-                             table_id))
-                _run_ip(cloud,
-                        'ip -6 route replace default table %d via %s dev %s '
-                        'onlink' % (table_id, gateway, ifname), 'L3 默认路由')
-                cloud.cmd('ip -6 rule add from %s table %d priority %d'
-                          % (host_addr, table_id, priority))
+                node.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d '
+                         'priority %d'
+                         % (network.id, table_id, 20000 + network.id))
+                if network.vpn == 'l3':
+                    gateway = cfg.cloud_gateway(network, site)
+                    node.cmd('ip -6 neigh replace %s lladdr %s dev %s nud '
+                             'permanent' % (gateway, e_mac, ifname))
+                    node.cmd('ip -6 route replace %s dev %s table %d'
+                             % (cfg.business_network(network, site), ifname,
+                                table_id))
+                    _run_ip(node,
+                            'ip -6 route replace default table %d via %s '
+                            'dev %s onlink'
+                            % (table_id, gateway, ifname), 'L3 默认路由')
+                    node.cmd('ip -6 rule add from %s table %d priority %d'
+                             % (host_addr, table_id, priority))
+                else:
+                    gateway_l2 = cfg.central_address(network, site)
+                    node.cmd('ip -6 route replace %s dev %s table %d'
+                             % (cfg.l2_network(network), ifname, table_id))
+                    node.cmd('ip -6 rule add from %s table %d priority %d'
+                             % (host_addr, table_id, priority))
+                    node.cmd('ip -6 neigh replace %s lladdr %s dev %s nud '
+                             'permanent' % (gateway_l2, e_mac, ifname))
+                    _run_ip(node,
+                            'ip -6 route replace default table %d via %s '
+                            'dev %s onlink'
+                            % (table_id, gateway_l2, ifname), 'L2 默认路由')
         else:
-            gateway_l2 = cfg.central_address(network, site)
-            for endpoint in cfg.endpoint_ids():
-                ifname = cfg.endpoint_ifname(site, host_id, endpoint, network)
-                host_addr = cfg.cloud_address(network, site, host_id, endpoint)
-                table_id = cfg.endpoint_table(network, host_id, endpoint)
-                priority = cfg.endpoint_rule_priority(network, host_id,
-                                                      endpoint)
-                cloud.cmd('ip -6 route replace %s dev %s table %d'
-                          % (cfg.l2_network(network), ifname, table_id))
-                cloud.cmd('ip -6 rule add from %s table %d priority %d'
-                          % (host_addr, table_id, priority))
-                cloud.cmd('ip -6 neigh replace %s lladdr %s dev %s nud '
-                          'permanent' % (gateway_l2, e_mac, ifname))
-                _run_ip(cloud,
-                        'ip -6 route replace default table %d via %s dev %s '
-                        'onlink' % (table_id, gateway_l2, ifname),
-                        'L2 默认路由')
+            cloud.cmd('ip -6 rule add to 240a:a806:%d::/48 table %d '
+                      'priority %d'
+                      % (network.id,
+                         cfg.endpoint_table(network, host_id, 1),
+                         20000 + network.id))
+            if network.vpn == 'l3':
+                gateway = cfg.cloud_gateway(network, site)
+                for endpoint in cfg.endpoint_ids():
+                    ifname = cfg.endpoint_ifname(site, host_id, endpoint,
+                                                 network)
+                    host_addr = cfg.cloud_address(network, site, host_id,
+                                                  endpoint)
+                    table_id = cfg.endpoint_table(network, host_id, endpoint)
+                    priority = cfg.endpoint_rule_priority(network, host_id,
+                                                          endpoint)
+                    cloud.cmd('ip -6 neigh replace %s lladdr %s dev %s nud '
+                              'permanent' % (gateway, e_mac, ifname))
+                    cloud.cmd('ip -6 route replace %s dev %s table %d'
+                              % (cfg.business_network(network, site), ifname,
+                                 table_id))
+                    _run_ip(cloud,
+                            'ip -6 route replace default table %d via %s '
+                            'dev %s onlink'
+                            % (table_id, gateway, ifname), 'L3 默认路由')
+                    cloud.cmd('ip -6 rule add from %s table %d priority %d'
+                              % (host_addr, table_id, priority))
+            else:
+                gateway_l2 = cfg.central_address(network, site)
+                for endpoint in cfg.endpoint_ids():
+                    ifname = cfg.endpoint_ifname(site, host_id, endpoint,
+                                                 network)
+                    host_addr = cfg.cloud_address(network, site, host_id,
+                                                  endpoint)
+                    table_id = cfg.endpoint_table(network, host_id, endpoint)
+                    priority = cfg.endpoint_rule_priority(network, host_id,
+                                                          endpoint)
+                    cloud.cmd('ip -6 route replace %s dev %s table %d'
+                              % (cfg.l2_network(network), ifname, table_id))
+                    cloud.cmd('ip -6 rule add from %s table %d priority %d'
+                              % (host_addr, table_id, priority))
+                    cloud.cmd('ip -6 neigh replace %s lladdr %s dev %s nud '
+                              'permanent' % (gateway_l2, e_mac, ifname))
+                    _run_ip(cloud,
+                            'ip -6 route replace default table %d via %s '
+                            'dev %s onlink'
+                            % (table_id, gateway_l2, ifname), 'L2 默认路由')
 
 
 def _del_slice_routes(net, cfg, network, site):

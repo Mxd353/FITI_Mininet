@@ -239,7 +239,7 @@ def ping_check(net, cfg, network):
     dst_site = cfg.site(sites[1])
     src = cfg.cloud_address(network, src_site, 1, 1)
     dst = cfg.cloud_address(network, dst_site, 1, 1)
-    out = net.get(cloud_name(src_site, 1)).cmd(
+    out = net.get(cfg.endpoint_node(src_site, 1, 1)).cmd(
         'ping6 -c 1 -W 2 -I %s %s' % (src, dst))
     ok = '1 received' in out or '1 packets transmitted, 1 received' in out
     return {'ok': bool(ok), 'src': src, 'dst': dst,

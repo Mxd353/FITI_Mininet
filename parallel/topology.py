@@ -156,3 +156,7 @@ class ParallelTopology(Topo):
             hosts = [cloud_name(site, host_id) for host_id in cfg.host_ids()]
             for index in range(0, len(hosts) - 1, 2):
                 self.addLink(hosts[index], hosts[index + 1])
+            if cfg.vm_netns:
+                for host_id in cfg.host_ids():
+                    for endpoint in cfg.endpoint_ids():
+                        self.addHost(cfg.vm_name(site, host_id, endpoint))

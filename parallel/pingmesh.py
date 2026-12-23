@@ -72,7 +72,7 @@ def discover_endpoints(cfg: ParallelConfig, slices=None, scope='site'):
                     'site_id': int(site.id),
                     'host': int(host_id),
                     'endpoint': int(endpoint),
-                    'node': cloud_name(site, host_id),
+                    'node': cfg.endpoint_node(site, host_id, endpoint),
                     'address': cfg.cloud_address(network, site,
                                                  host_id, endpoint),
                 })

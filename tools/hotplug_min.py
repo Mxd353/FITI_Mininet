@@ -103,7 +103,7 @@ def main(argv=None):
 
     # ---- 2) 启动拓扑 -------------------------------------------------
     net = build_parallel_net(cfg)
-    bj = net.get('cl_bj_1')
+    bj = net.get(cfg.endpoint_node(cfg.site('bj'), 1, 1))
     try:
         names = runtime_names(cfg.p4_json)
         switch_ports = _port_maps(net, cfg)

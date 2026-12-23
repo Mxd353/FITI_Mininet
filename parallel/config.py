@@ -64,6 +64,7 @@ class ParallelConfig:
     #: 端点 MTU。SRv6 封装要占 64B（L3）/78B（L2），端点上必须留出余量，
     #: 否则大包封装后超过 1500，BMv2 侧直接丢弃且不回 ICMPv6 PTB。
     endpoint_mtu: int = 1400
+    vm_netns: bool = True
     te_paths: List['TePath'] = field(default_factory=list)
 
     def site(self, abbr: str) -> Site:
@@ -128,6 +129,16 @@ class ParallelConfig:
     def bridge_name(self, site: Site, host: int) -> str:
         """Per-PM bridge; stands in for the OVS inside the physical host."""
         return 'br_%s_%d' % (site.abbr, int(host))
+
+    def vm_name(self, site: Site, host: int, endpoint: int) -> str:
+        """Independent VM netns for one (site, PM, VM-slot)."""
+        return 'vm_%s_%d_%d' % (site.abbr, int(host), int(endpoint))
+
+    def endpoint_node(self, site: Site, host: int, endpoint: int) -> str:
+        """The netns that owns the endpoint interface/address."""
+        if self.vm_netns:
+            return self.vm_name(site, host, endpoint)
+        return 'cl_%s_%d' % (site.abbr, int(host))
 
     def vxlan_ifname(self, site: Site, host: int,
                      network: Network) -> str:
@@ -381,6 +392,11 @@ def load_config(path: Optional[str] = None) -> ParallelConfig:
     endpoint_mtu = int(raw.get('endpoint_mtu', 1400))
     if not 576 <= endpoint_mtu <= 1500:
         raise ValueError('endpoint_mtu 必须在 576-1500: %s' % endpoint_mtu)
+    vm_netns_value = raw.get('vm_netns', True)
+    if isinstance(vm_netns_value, str):
+        vm_netns = vm_netns_value.lower() not in ('0', 'false', 'no', 'off')
+    else:
+        vm_netns = bool(vm_netns_value)
     te_paths = _load_te_paths(raw.get('te_paths'), sites, networks)
     fiti_topology = str(raw.get('fiti_topology', 'fiti.json'))
     if not os.path.isabs(fiti_topology):
@@ -410,6 +426,7 @@ def load_config(path: Optional[str] = None) -> ParallelConfig:
         hosts_per_site=hosts_per_site,
         endpoints_per_host=endpoints_per_host,
         endpoint_mtu=endpoint_mtu,
+        vm_netns=vm_netns,
         te_paths=te_paths,
     )
 
@@ -607,8 +624,9 @@ def dump_config(cfg: ParallelConfig) -> None:
     print('FITI 核心: %s（%d 条链路）'
           % (cfg.fiti_topology, len(cfg.fiti.links)))
     print('L2 隧道: %s' % cfg.l2_tunnel)
-    print('每站点主机: %d，每主机端点: %d，端点 MTU: %d'
-          % (cfg.hosts_per_site, cfg.endpoints_per_host, cfg.endpoint_mtu))
+    print('每站点主机: %d，每主机端点: %d，端点 MTU: %d，独立 VM netns: %s'
+          % (cfg.hosts_per_site, cfg.endpoints_per_host, cfg.endpoint_mtu,
+             '是' if cfg.vm_netns else '否'))
     print('并行网络:')
     for network in cfg.networks:
         print('  ID=%d VLAN=%d VPN=%s'

@@ -109,7 +109,41 @@ class CaseRunner(object):
     # ------------------------------------------------------------------
     # helpers
     # ------------------------------------------------------------------
-    def _node(self, name):
+    def _cloud_host(self, name):
+        if not name.startswith('cl_'):
+            return None
+        for site in self.cfg.sites:
+            prefix = 'cl_%s_' % site.abbr
+            if name.startswith(prefix):
+                suffix = name[len(prefix):]
+                if suffix.isdigit() and int(suffix) in list(self.cfg.host_ids()):
+                    return site, int(suffix)
+        return None
+
+    def _resolve_vm_node(self, name, hint=''):
+        """Map logical cloud-host name to a VM netns when vm_netns is on."""
+        if not self.cfg.vm_netns:
+            return name
+        parsed = self._cloud_host(name)
+        if parsed is None:
+            return name
+        site, host_id = parsed
+        # tcpdump/PM-level commands stay in the cloud-host/PM netns.
+        if hint and ('tcpdump' in hint or 'udp port 4789' in hint):
+            return name
+        # match an endpoint address or interface name mentioned in hint
+        for network in self.cfg.networks_for_site(site):
+            for endpoint in self.cfg.endpoint_ids():
+                ifname = self.cfg.endpoint_ifname(site, host_id, endpoint,
+                                                  network)
+                addr = self.cfg.cloud_address(network, site, host_id,
+                                              endpoint)
+                if hint and (ifname in hint or addr in hint):
+                    return self.cfg.vm_name(site, host_id, endpoint)
+        return self.cfg.vm_name(site, host_id, 1)
+
+    def _node(self, name, hint=''):
+        name = self._resolve_vm_node(name, hint=hint)
         node = self.net.get(name)
         if node is None:
             raise StepError('找不到节点: %s' % name)
@@ -137,7 +171,9 @@ class CaseRunner(object):
         return handler(step)
 
     def _step_ping(self, step):
-        node = self._node(step['node'])
+        node = self._node(
+            step['node'],
+            hint=str(step.get('iface') or step.get('target') or ''))
         iface = step.get('iface')
         target = step['target']
         count = int(step.get('count', 3))
@@ -175,7 +211,7 @@ class CaseRunner(object):
                         % (last_loss, last_received, count, hint))
 
     def _step_exec(self, step):
-        node = self._node(step['node'])
+        node = self._node(step['node'], hint=step.get('command', ''))
         output = node.cmd(step['command'])
         if 'expect_contains' in step and step['expect_contains'] not in output:
             raise StepError('输出不包含 %r' % step['expect_contains'])
@@ -217,7 +253,7 @@ class CaseRunner(object):
         return output.strip()
 
     def _step_linux_route(self, step):
-        node = self._node(step['node'])
+        node = self._node(step['node'], hint=step.get('match', ''))
         table = step.get('table')
         command = 'ip -6 route show'
         if table is not None:
@@ -339,7 +375,8 @@ class CaseRunner(object):
         nodes = sorted({step.get('node') for step in case.steps
                         if step.get('node')})
         for name in nodes:
-            node = self.net.get(name)
+            target = self._resolve_vm_node(name)
+            node = self.net.get(target)
             if node is None:
                 continue
             for command in ('ip -6 route show', 'ip -6 rule show',
@@ -356,10 +393,14 @@ def wait_for_ready(net, cfg, timeout=30.0, interval=0.5):
     ``bind icmp socket: Cannot assign requested address``。等所有端点都不再
     有 tentative 地址后再开始跑用例，避免前几条用例假失败。
     """
-    from parallel.topology import cloud_name
-
-    hosts = [net.get(cloud_name(site, host_id))
-             for site in cfg.sites for host_id in cfg.host_ids()]
+    host_names = []
+    for site in cfg.sites:
+        for host_id in cfg.host_ids():
+            for endpoint in cfg.endpoint_ids():
+                name = cfg.endpoint_node(site, host_id, endpoint)
+                if name not in host_names:
+                    host_names.append(name)
+    hosts = [net.get(name) for name in host_names]
     deadline = time.time() + timeout
     while True:
         pending = []

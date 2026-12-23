@@ -382,7 +382,7 @@ def _capture_topology(net, cfg, directory):
     sh = cfg.site('sh')
     session = CaptureSession(directory)
     captures = [
-        ('h_bj', 'node', net.get('cl_bj_1'),
+        ('h_bj', 'node', net.get(cfg.endpoint_node(bj, 1, 1)),
          cfg.endpoint_ifname(bj, 1, 1, n1)),
         ('e_bj_s1', 'root', None, intf_to(net.get('E_bj'), 'S1_bj').name),
         ('e_bj_c', 'root', None, intf_to(net.get('E_bj'), 'C_bj').name),
@@ -397,7 +397,7 @@ def _capture_topology(net, cfg, directory):
          intf_to(net.get('C_sh'), 'C_jnn').name),
         ('e_sh_c', 'root', None, intf_to(net.get('E_sh'), 'C_sh').name),
         ('e_sh_s1', 'root', None, intf_to(net.get('E_sh'), 'S1_sh').name),
-        ('h_sh', 'node', net.get('cl_sh_1'),
+        ('h_sh', 'node', net.get(cfg.endpoint_node(sh, 1, 1)),
          cfg.endpoint_ifname(sh, 1, 1, n1)),
         ('c_jnn_sh', 'node', net.get('C_jnn'),
          intf_to(net.get('C_jnn'), 'C_sh').name),
@@ -423,7 +423,8 @@ def _measure_with_captures(net, cfg, out_dir, label, count=5):
     dst_addr = cfg.cloud_address(n1, sh, 1, 1)
     session = _capture_topology(net, cfg, os.path.join(out_dir, label))
     ping_output, ping_rtts = direct_ping(
-        net, 'cl_bj_1', src_addr, dst_addr, count=count)
+        net, cfg.endpoint_node(bj, 1, 1), src_addr, dst_addr,
+        count=count)
     session.stop()
     captures = session.load()
     request_seqs = set()
@@ -573,14 +574,15 @@ def main(argv=None):
 
         # 1. 基线
         baseline = _measure_with_captures(net, cfg, out_dir, 'baseline')
-        _, base17 = direct_ping(net, 'cl_bj_1', n17_src, n17_dst, count=5)
-        _, base5 = direct_ping(net, 'cl_bj_1', n5_src, n5_dst, count=5)
+        bj_node = cfg.endpoint_node(bj, 1, 1)
+        _, base17 = direct_ping(net, bj_node, n17_src, n17_dst, count=5)
+        _, base5 = direct_ping(net, bj_node, n5_src, n5_dst, count=5)
 
         # 2. 在 C_bj -> C_tjn 注入 50ms 延迟
         _netem_delay(c_bj, iface, '50ms')
         delayed = _measure_with_captures(net, cfg, out_dir, 'delay50')
-        _, delay17 = direct_ping(net, 'cl_bj_1', n17_src, n17_dst, count=5)
-        _, delay5 = direct_ping(net, 'cl_bj_1', n5_src, n5_dst, count=5)
+        _, delay17 = direct_ping(net, bj_node, n17_src, n17_dst, count=5)
+        _, delay5 = direct_ping(net, bj_node, n5_src, n5_dst, count=5)
         _netem_clear(c_bj, iface)
 
         # 3. 100% 丢包
@@ -627,7 +629,9 @@ def main(argv=None):
         n1b = cfg2.network(1)
         src1b = cfg2.cloud_address(n1b, cfg2.site('bj'), 1, 1)
         dst1b = cfg2.cloud_address(n1b, cfg2.site('sh'), 1, 1)
-        _, new_direct = direct_ping(net2, 'cl_bj_1', src1b, dst1b, count=5)
+        _, new_direct = direct_ping(
+            net2, cfg2.endpoint_node(cfg2.site('bj'), 1, 1),
+            src1b, dst1b, count=5)
         new_signature = path_signature(cfg2, n1b, cfg2.site('bj'),
                                        cfg2.site('sh'))
         te_change = {
