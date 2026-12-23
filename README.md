@@ -379,6 +379,11 @@ python3 parallel_slice_ctl.py add --id 21 --vpn l3 --sites bj,sh --persistent
 python3 parallel_slice_ctl.py list
 python3 parallel_slice_ctl.py status
 
+# 运行时查看/增删 TE 路径
+python3 parallel_slice_ctl.py te-list
+python3 parallel_slice_ctl.py te-add --network 1 --src bj --dst tjn --via zhz
+python3 parallel_slice_ctl.py te-del --network 1 --src bj --dst tjn --via zhz
+
 # 热删；如果该切片是永久配置，同时从 config JSON 移除
 python3 parallel_slice_ctl.py del --id 21
 ```
@@ -390,12 +395,17 @@ python3 parallel_slice_ctl.py del --id 21
 - L3 切片自动按 `te_paths` 下发 `srv6_encap_te`、waypoint 的
   `transit_sid`/`sid_fib`（支持非成员 waypoint，删除时清理）；
 - add/del 同步更新 `net.evpn_routes`（EVPN RouteTable），动态路由 agent 可见；
-- 校验 ID 1-400、重复 ID、站点合法、TE 路径端点/类型、P4 表容量；
+- 校验 ID 1-4093、重复 ID、站点合法、TE 路径端点/类型、P4 表容量；
+- 支持运行时增删 TE 路径（自动更新源 E 的 `srv6_encap_te`、waypoint `transit_sid`/`sid_fib`）；
 - add 中途失败会逆序回滚（含 TE 表项、C 邻居、EVPN 路由）；
-- 热加默认不修改 config JSON（重启后回到配置文件状态）；加 `--persistent`
+- 热加默认不修改 config JSON；加 `--persistent`
   （或 JSON 请求 `"persistent": true`）会把切片写回 `config JSON` 的
-  `networks`（原子替换文件），重启后仍存在；删除永久切片会同步从配置移除；
+  `networks`（原子替换文件），删除永久切片会同步从配置移除；
   `list` 返回每个切片的 `persistent` 标记，`status` 返回永久/临时数量；
+- 运行时临时切片和 TE 路径变化记录在 `runs/parallel_state.json`
+  （`parallel_net.py --state-file` 可改，`--no-state` 关闭），进程重启后自动恢复；
+- slice agent、EVPN agent 与 Pingmesh 共用控制锁，探测轮次不会观察到
+  半删除切片；`SIGTERM`/`SIGINT` 会优雅停止服务并清理拓扑；
 - 新端点地址要等 DAD（约 2 秒）才能发流量。
 
 端到端验证（需要 root）：
